@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import logo from "/logo.jpg";
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -26,8 +27,12 @@ const Navbar = () => {
         }`}
       >
         <div className="max-w-[1200px] mx-auto px-6 md:px-10 flex items-center justify-between h-16">
-          <a href="#" className="font-heading text-lg font-bold text-foreground">
-            PO<span className="text-primary">.</span>
+          <a href="#" className="flex items-center gap-3 group">
+            <img 
+              src={logo} 
+              alt="Priyanshu Ojha Logo"
+              className="h-8 w-auto transition-all duration-200 group-hover:scale-105"
+            />
           </a>
 
           <div className="hidden md:flex items-center gap-8">

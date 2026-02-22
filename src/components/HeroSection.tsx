@@ -1,4 +1,5 @@
-import { ArrowDown, FileText } from "lucide-react";
+import { ArrowDown, FileText, Activity, Mail } from "lucide-react";
+import SocialIcon from "@/components/ui/SocialIcon";
 
 const HeroSection = () => {
   return (
@@ -8,41 +9,82 @@ const HeroSection = () => {
 
       <div className="relative z-10 max-w-[1100px] mx-auto px-6 md:px-10 w-full pt-36 pb-24">
         <div className="mb-8 inline-flex items-center gap-2.5 text-xs tracking-wider text-muted-foreground border border-border rounded-full px-4 py-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-          Open to Internships & Collaborations
+          <Activity className="w-3 h-3 text-primary" />
+          Currently Building AI Systems
         </div>
 
-        <h1 className="font-heading text-6xl sm:text-8xl md:text-9xl font-bold leading-[0.9] tracking-tighter text-foreground mb-5">
+        <h1 className="font-heading text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black leading-[0.85] tracking-tighter text-foreground mb-6">
           Priyanshu
           <br />
-          Ojha<span className="text-primary">.</span>
+          <span className="relative">
+            Ojha
+            <span className="absolute -bottom-2 left-0 w-full h-1 bg-primary/60 rounded-full"></span>
+          </span>
         </h1>
 
-        <p className="font-heading text-lg md:text-xl font-medium text-foreground/70 mb-3 tracking-tight">
-          Systems Innovator{" "}
-          <span className="inline-block w-1 h-1 rounded-full bg-primary mx-2 align-middle" />
-          {" "}AI-Driven Problem Solver
+        <div className="mb-6">
+          <p className="font-heading text-xl md:text-2xl font-bold text-foreground/90 tracking-tight mb-2">
+            Systems Innovator
+          </p>
+          <p className="font-heading text-lg md:text-xl font-medium text-primary/80 tracking-tight">
+            AI-Driven Problem Solver
+          </p>
+        </div>
+
+        <p className="text-muted-foreground max-w-lg leading-relaxed text-base mb-10 font-medium">
+          Engineering intelligent systems that transform complex challenges into scalable, production-ready AI solutions.
         </p>
 
-        <p className="text-muted-foreground max-w-md leading-relaxed text-[15px] mb-12">
-          Engineering intelligent systems that turn complex problems into scalable, production-ready solutions.
-        </p>
+        <div className="flex flex-wrap gap-3 mb-6">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/70 border border-border/50 rounded-full px-3 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+            Open to Internships
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/70 border border-border/50 rounded-full px-3 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+            Hackathons
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/70 border border-border/50 rounded-full px-3 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+            AI Collaborations
+          </span>
+        </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col sm:flex-row gap-4 mb-8">
           <a
             href="#projects"
-            className="inline-flex items-center gap-2.5 bg-primary text-primary-foreground px-7 py-3.5 rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors"
+            className="inline-flex items-center justify-center gap-2.5 bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold text-base hover:bg-primary/90 transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
           >
             View Projects
             <ArrowDown className="w-4 h-4" />
           </a>
           <a
+            href="mailto:priyanshuojha09@gmail.com"
+            className="inline-flex items-center justify-center gap-2.5 bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold text-base hover:bg-primary/90 transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
+          >
+            <Mail className="w-4 h-4" />
+            Contact Me
+          </a>
+          <a
             href="#"
-            className="inline-flex items-center gap-2.5 border border-border text-foreground/80 px-7 py-3.5 rounded-lg font-medium text-sm hover:bg-secondary hover:text-foreground transition-colors"
+            className="inline-flex items-center justify-center gap-2.5 border-2 border-border text-foreground/90 px-8 py-4 rounded-lg font-semibold text-base hover:border-primary hover:text-primary transition-all duration-200 hover:scale-[1.02]"
           >
             <FileText className="w-4 h-4" />
             Resume
           </a>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <SocialIcon 
+            platform="linkedin" 
+            href="https://www.linkedin.com/in/priyanshuz/" 
+            size="lg"
+          />
+          <SocialIcon 
+            platform="github" 
+            href="https://github.com/priyanshuuzz" 
+            size="lg"
+          />
         </div>
       </div>
     </section>

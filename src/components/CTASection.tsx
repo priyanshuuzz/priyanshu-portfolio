@@ -1,39 +1,62 @@
-import { Github, Linkedin, Mail, ArrowUpRight } from "lucide-react";
+import { Github, Linkedin, Mail, ArrowUpRight, Send } from "lucide-react";
+import SocialIcon from "@/components/ui/SocialIcon";
 
 const CTASection = () => {
   return (
     <section id="contact" className="py-28 md:py-36 border-t border-border">
       <div className="max-w-[1100px] mx-auto px-6 md:px-10 text-center">
-        <h2 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-3">
-          Let's Build Together<span className="text-primary">.</span>
+        <div className="mb-8 inline-flex items-center gap-2.5 text-xs tracking-wider text-primary font-medium border border-primary/20 rounded-full px-4 py-1.5">
+          <Send className="w-3 h-3" />
+          Let's Connect
+        </div>
+        
+        <h2 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4">
+          Ready to Build Something<span className="text-primary"> Extraordinary?</span>
         </h2>
-        <p className="text-muted-foreground text-[15px] mb-10 max-w-sm mx-auto">
-          Open to internships, collaborations, and ambitious projects.
+        <p className="text-muted-foreground text-base mb-10 max-w-2xl mx-auto leading-relaxed">
+          Open to internships, collaborations, and AI projects. Let's discuss how we can create impact together.
         </p>
 
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-8">
           <a
-            href="mailto:hello@example.com"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-7 py-3.5 rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors"
+            href="mailto:priyanshuojha09@gmail.com"
+            aria-label="Send email to priyanshuojha09@gmail.com"
+            className="inline-flex items-center gap-2.5 bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold text-base hover:bg-primary/90 transition-all duration-200 hover:scale-[1.02] shadow-lg hover:shadow-xl"
           >
             <Mail className="w-4 h-4" />
-            Get in Touch
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            Email
           </a>
-          <a
-            href="#"
-            className="inline-flex items-center gap-2 border border-border text-foreground/80 px-6 py-3.5 rounded-lg font-medium text-sm hover:bg-secondary hover:text-foreground transition-colors"
+          <SocialIcon 
+            platform="linkedin" 
+            href="https://www.linkedin.com/in/priyanshuz/" 
+            variant="button"
+            ariaLabel="Visit LinkedIn profile"
           >
-            <Github className="w-4 h-4" />
-            GitHub
-          </a>
-          <a
-            href="#"
-            className="inline-flex items-center gap-2 border border-border text-foreground/80 px-6 py-3.5 rounded-lg font-medium text-sm hover:bg-secondary hover:text-foreground transition-colors"
-          >
-            <Linkedin className="w-4 h-4" />
             LinkedIn
-          </a>
+          </SocialIcon>
+          <SocialIcon 
+            platform="github" 
+            href="https://github.com/priyanshuuzz" 
+            variant="button"
+            ariaLabel="Visit GitHub profile"
+          >
+            GitHub
+          </SocialIcon>
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            Open to Internships
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+            Collaborations
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+            AI Projects
+          </div>
         </div>
       </div>
     </section>

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -22,7 +22,7 @@
     --secondary-foreground: 210 40% 98%;
 
     --muted: 225 30% 14%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 215 16% 65%;
 
     --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
@@ -30,11 +30,11 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 225 20% 12%;
-    --input: 225 20% 12%;
+    --border: 225 20% 15%;
+    --input: 225 20% 15%;
     --ring: 217 91% 60%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 225 44% 5%;
     --sidebar-foreground: 210 40% 98%;
@@ -42,7 +42,7 @@
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 225 30% 12%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 225 20% 12%;
+    --sidebar-border: 225 20% 15%;
     --sidebar-ring: 217 91% 60%;
   }
 }
@@ -55,39 +55,67 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', sans-serif;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
   }
 }
 
 @layer utilities {
   .font-heading {
     font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
   }
   .font-body {
     font-family: 'Inter', sans-serif;
+  }
+  
+  .text-balance {
+    text-wrap: balance;
   }
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
 }
 
+/* Enhanced scrollbar styling */
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
   background: hsl(225 44% 4%);
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(225 20% 18%);
-  border-radius: 3px;
+  background: hsl(225 20% 20%);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(217 91% 60%);
+}
+
+/* Enhanced focus states */
+*:focus-visible {
+  outline: 2px solid hsl(217 91% 60%);
+  outline-offset: 2px;
+}
+
+/* Selection styling */
+::selection {
+  background: hsl(217 91% 60% / 20%);
+  color: hsl(210 40% 98%);
+}
+
+/* Smooth transitions for all interactive elements */
+a, button, input, textarea, select {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
