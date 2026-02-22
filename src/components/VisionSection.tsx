@@ -1,15 +1,16 @@
 const VisionSection = () => {
   return (
-    <section className="py-24 md:py-32 border-t border-border">
-      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
-        <div className="max-w-2xl">
-          <span className="text-sm text-primary font-medium tracking-wider mb-4 block">VISION</span>
-          <h2 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-6">
-            What I'm Building Towards<span className="text-primary">.</span>
+    <section className="py-28 md:py-36 border-t border-border">
+      <div className="max-w-[1100px] mx-auto px-6 md:px-10">
+        <div className="max-w-xl">
+          <span className="text-xs text-primary font-medium tracking-widest mb-6 block uppercase">Vision</span>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-6">
+            Where I'm Headed<span className="text-primary">.</span>
           </h2>
-          <p className="text-muted-foreground text-lg leading-relaxed">
-            My long-term focus is on building AI-powered assistants, autonomous systems,
-            and scalable civic-tech platforms that improve efficiency and decision-making at scale.
+          <p className="text-muted-foreground text-[15px] leading-[1.8]">
+            AI-powered assistants. Autonomous decision systems. Scalable civic-tech infrastructure.
+            I'm focused on building technology that compounds — systems that get smarter, more efficient,
+            and more impactful over time.
           </p>
         </div>
       </div>
