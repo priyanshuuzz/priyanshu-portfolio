@@ -1,32 +1,39 @@
-import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 
 const CTASection = () => {
   return (
-    <section className="py-24 md:py-32 relative overflow-hidden">
-      <div className="absolute inset-0">
-        <img
-          src="https://images.unsplash.com/photo-1504805572947-34fad45aed93?w=1200&h=600&fit=crop"
-          alt="Creative workspace"
-          className="w-full h-full object-cover opacity-20"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/80" />
-      </div>
-
-      <div className="relative z-10 max-w-[1400px] mx-auto px-6 md:px-10 text-center">
-        <h2 className="font-heading text-5xl md:text-8xl lg:text-9xl font-bold text-foreground mb-8 leading-[0.9]">
-          LET'S WORK<br />TOGETHER
+    <section id="contact" className="py-24 md:py-32 border-t border-border">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10 text-center">
+        <h2 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4">
+          Let's Build Something Impactful<span className="text-primary">.</span>
         </h2>
-        <p className="text-muted-foreground max-w-md mx-auto mb-12 text-lg">
-          Have a project in mind? Let's create something extraordinary together.
+        <p className="text-muted-foreground text-lg mb-10 max-w-md mx-auto">
+          Always open to exciting projects and collaborations.
         </p>
-        <Link
-          to="/contact"
-          className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-12 py-6 font-heading text-lg tracking-wider hover:bg-primary/90 transition-colors"
-        >
-          GET IN TOUCH <ArrowUpRight className="w-5 h-5" />
-        </Link>
+
+        <div className="flex flex-wrap justify-center gap-4">
+          <a
+            href="mailto:hello@example.com"
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-md font-medium hover:bg-primary/90 transition-colors"
+          >
+            <Mail className="w-4 h-4" />
+            Contact Me
+          </a>
+          <a
+            href="#"
+            className="inline-flex items-center gap-2 border border-border text-foreground px-6 py-3 rounded-md font-medium hover:bg-secondary transition-colors"
+          >
+            <Github className="w-4 h-4" />
+            GitHub
+          </a>
+          <a
+            href="#"
+            className="inline-flex items-center gap-2 border border-border text-foreground px-6 py-3 rounded-md font-medium hover:bg-secondary transition-colors"
+          >
+            <Linkedin className="w-4 h-4" />
+            LinkedIn
+          </a>
+        </div>
       </div>
     </section>
   );
