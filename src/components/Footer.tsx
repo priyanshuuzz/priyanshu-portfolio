@@ -1,5 +1,4 @@
-import SocialIcon from "@/components/ui/SocialIcon";
-import { Mail } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -9,26 +8,43 @@ const Footer = () => {
           PO<span className="text-primary">.</span>
         </span>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          {/* Email */}
           <a
             href="mailto:priyanshuojha09@gmail.com"
             aria-label="Send email to priyanshuojha09@gmail.com"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+            className="group inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-muted/30 hover:bg-primary/10 border border-border/50 hover:border-primary/20 transition-all duration-200"
           >
-            <Mail className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">priyanshuojha09@gmail.com</span>
-            <span className="sm:hidden">Email</span>
+            <Mail className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+            <span className="hidden sm:inline text-sm text-muted-foreground group-hover:text-primary transition-colors">
+              priyanshuojha09@gmail.com
+            </span>
+            <span className="sm:hidden text-sm text-muted-foreground group-hover:text-primary transition-colors">
+              Email
+            </span>
           </a>
-          <SocialIcon 
-            platform="linkedin" 
-            href="https://www.linkedin.com/in/priyanshuz/" 
-            size="md"
-          />
-          <SocialIcon 
-            platform="github" 
-            href="https://github.com/priyanshuuzz" 
-            size="md"
-          />
+
+          {/* LinkedIn */}
+          <a
+            href="https://www.linkedin.com/in/priyanshuz/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit LinkedIn profile"
+            className="group inline-flex items-center justify-center w-10 h-10 rounded-lg bg-muted/30 hover:bg-primary/10 border border-border/50 hover:border-primary/20 transition-all duration-200 hover:scale-105"
+          >
+            <Linkedin className="w-4.5 h-4.5 text-muted-foreground group-hover:text-primary transition-colors" />
+          </a>
+
+          {/* GitHub */}
+          <a
+            href="https://github.com/priyanshuuzz"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit GitHub profile"
+            className="group inline-flex items-center justify-center w-10 h-10 rounded-lg bg-muted/30 hover:bg-primary/10 border border-border/50 hover:border-primary/20 transition-all duration-200 hover:scale-105"
+          >
+            <Github className="w-4.5 h-4.5 text-muted-foreground group-hover:text-primary transition-colors" />
+          </a>
         </div>
         
         <p className="text-xs text-muted-foreground">
