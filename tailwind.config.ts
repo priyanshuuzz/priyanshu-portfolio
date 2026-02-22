@@ -12,10 +12,6 @@ export default {
         "2xl": "1400px",
       },
     },
-    fontFamily: {
-      sans: ['Inter', 'sans-serif'],
-      heading: ['Oswald', 'sans-serif'],
-    },
     extend: {
       colors: {
         border: "hsl(var(--border))",
@@ -66,6 +62,10 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      fontFamily: {
+        heading: ["Space Grotesk", "sans-serif"],
+        sans: ["Inter", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
