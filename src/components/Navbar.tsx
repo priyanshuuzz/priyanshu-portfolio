@@ -1,97 +1,84 @@
-import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
-import logo from "/logo.jpg";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { motion } from "motion/react";
 
-const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+const destinations = [
+  ["home", "Home"], ["projects", "Projects"], ["about", "About"], ["expertise", "Expertise"],
+];
+
+export default function Navbar({ home }: { home: boolean }) {
+  const [active, setActive] = useState(home ? "home" : "");
+  const [opened, setOpened] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!home) return;
+    const sections = [...destinations.map(([id]) => id), "contact"]
+      .map(id => document.getElementById(id)).filter(Boolean);
+    const follow = () => {
+      const current = sections.filter(el => el.getBoundingClientRect().top <= window.innerHeight * .33).pop();
+      setActive(window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
+        ? "contact" : current?.id || "home");
+    };
+    follow();
+    window.addEventListener("scroll", follow, { passive:true });
+    window.addEventListener("resize", follow);
+    return () => {
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("resize", follow);
+    };
+  }, [home]);
 
-  const navLinks = [
-    { label: "About", href: "#about" },
-    { label: "Expertise", href: "#expertise" },
-    { label: "Projects", href: "#projects" },
-    { label: "Contact", href: "#contact" },
-  ];
+  useEffect(() => {
+    if (!opened) return;
+    const dismiss = (event: Event) => {
+      if (event.type === "keydown") {
+        if ((event as KeyboardEvent).key !== "Escape") return;
+        menu.current?.focus();
+      } else if (bar.current?.contains(event.target as Node)) return;
+      setOpened(false);
+    };
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [opened]);
 
+  const close = () => setOpened(false);
+  const links = destinations.map(([id, text]) => (
+    <a key={id} href={(home ? "" : "/") + "#" + id} onClick={close}
+       aria-current={active === id ? "location" : undefined}>
+      {text}
+      {active === id && <motion.span className="active-mark" layoutId="active" transition={{duration: .22}} />}
+    </a>
+  ));
   return (
-    <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled ? "bg-background/90 backdrop-blur-md border-b border-border" : "bg-transparent"
-        }`}
-      >
-        <div className="max-w-[1200px] mx-auto px-6 md:px-10 flex items-center justify-between h-16">
-          <a href="#" className="flex items-center gap-3 group">
-            <img 
-              src={logo} 
-              alt="Priyanshu Ojha Logo"
-              className="h-8 w-auto transition-all duration-200 group-hover:scale-105"
-            />
+    <header className="site-header" ref={bar}>
+      <div className="frame header-content">
+        <a className="brand" aria-label="Priyanshu Ojha home" href={home ? "#home" : "/"} onClick={close}>
+          <img src="/mascot.webp" alt="" width="48" height="48" />
+          <span>Priyanshu<span className="accent">.</span></span>
+        </a>
+        <nav aria-label="Main" className="desktop-links">{links}</nav>
+        <div className="header-actions">
+          <span className="availability">Open to internships</span>
+          <a href={home ? "#contact" : "/#contact"} className="action contact-action" onClick={close}>
+            Let’s talk <ArrowUpRight />
           </a>
-
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              className="bg-primary text-primary-foreground px-5 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
-            >
-              Get in Touch
-            </a>
-          </div>
-
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-foreground"
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          <button type="button" aria-label={opened ? "Close menu" : "Open menu"} ref={menu}
+                  aria-expanded={opened} aria-controls="mobile-links" className="menu-trigger" onClick={() => setOpened(!opened)}>
+            {opened ? <X /> : <Menu />}
           </button>
         </div>
-      </nav>
-
-      {/* Mobile menu */}
-      <div
-        className={`fixed inset-0 z-[60] bg-background transition-all duration-300 flex flex-col items-center justify-center ${
-          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <button
-          onClick={() => setMenuOpen(false)}
-          className="absolute top-5 right-6 text-foreground"
-          aria-label="Close menu"
-        >
-          <X size={24} />
-        </button>
-
-        <div className="flex flex-col items-center gap-6">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-              className="font-heading text-3xl font-bold text-foreground hover:text-primary transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
+        <nav id="mobile-links" aria-label="Mobile" hidden={!opened}>
+          {opened && links}
+        </nav>
       </div>
-    </>
+    </header>
   );
-};
-
-export default Navbar;
+}

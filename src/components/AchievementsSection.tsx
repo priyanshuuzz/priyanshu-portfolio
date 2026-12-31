@@ -1,42 +1,95 @@
-import { Award, BookOpen, Zap, Cpu } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type Core from "smooothy";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { milestones } from "@/portfolio";
 
-const achievements = [
-  { icon: Award, title: "Techno-Cultural Fest Coordinator", detail: "Led student organizing team" },
-  { icon: BookOpen, title: "AI/ML Deep Dive", detail: "Self-directed learning path" },
-  { icon: Zap, title: "Hackathon Builder", detail: "Competitive problem solving" },
-  { icon: Cpu, title: "IoT Workshop", detail: "Hardware-software integration" },
-];
-
-const AchievementsSection = () => {
+export default function AchievementsSection() {
+  const [index, setIndex] = useState(0);
+  const wrapper = useRef<HTMLDListElement>(null);
+  const slider = useRef<Core | null>(null);
+  useEffect(() => {
+    const deck = wrapper.current;
+    if (!deck || !("IntersectionObserver" in window)) return;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    let disposed = false;
+    let frame = 0;
+    function stop() {
+      cancelAnimationFrame(frame);
+      slider.current?.destroy();
+      slider.current = null;
+      deck.classList.remove("gliding");
+      deck.style.removeProperty("cursor");
+      for (const child of deck.children) child.removeAttribute("style");
+    }
+    async function setup() {
+      stop();
+      if (!motion.matches) return;
+      const { default: Slider } = await import("smooothy");
+      if (disposed || !motion.matches || slider.current) return;
+      deck.classList.add("gliding");
+      const engine = new Slider(deck, {
+        infinite: true,
+        lerpFactor: 0.17,
+        onSlideChange: (current) => setIndex(current),
+      });
+      slider.current = engine;
+      engine.current = engine.target = -Array.from(deck.children).findIndex((child) =>
+        child.classList.contains("top-scrap"),
+      );
+      tick();
+    }
+    let visible = false;
+    const tick = () => {
+      if (visible && slider.current) {
+        slider.current.update();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      visible = entry.isIntersecting;
+      tick();
+    });
+    observer.observe(deck);
+    setup();
+    motion.addEventListener("change", setup);
+    return () => {
+      disposed = true;
+      motion.removeEventListener("change", setup);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      stop();
+    };
+  }, []);
+  function step(n: number) {
+    setIndex((i) => (i + n + milestones.length) % milestones.length);
+    if (n > 0) slider.current?.goToNext();
+    else slider.current?.goToPrev();
+  }
   return (
-    <section className="py-28 md:py-36 border-t border-border">
-      <div className="max-w-[1100px] mx-auto px-6 md:px-10">
-        <span className="text-xs text-primary font-medium tracking-widest mb-6 block uppercase">Track Record</span>
-        <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-14">
-          Milestones<span className="text-primary">.</span>
-        </h2>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {achievements.map((item) => (
-            <div
-              key={item.title}
-              className="flex items-start gap-4 p-5 rounded-lg border border-border bg-card"
-            >
-              <div className="w-9 h-9 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <item.icon className="w-4.5 h-4.5 text-primary" />
-              </div>
-              <div>
-                <span className="font-heading text-sm font-semibold text-foreground block mb-0.5">
-                  {item.title}
-                </span>
-                <span className="text-xs text-muted-foreground">{item.detail}</span>
-              </div>
-            </div>
-          ))}
+    <div className="scraps">
+      <div className="scrap-head">
+        <h3>Beyond coursework</h3>
+        <div>
+          <button aria-label="Previous activity" onClick={() => step(-1)}>
+            <ArrowLeft />
+          </button>
+          <span aria-live="polite">
+            {index + 1}/{milestones.length}
+          </span>
+          <button aria-label="Next activity" onClick={() => step(1)}>
+            <ArrowRight />
+          </button>
         </div>
       </div>
-    </section>
+      <dl ref={wrapper}>
+        {milestones.map(([name, detail], i) => (
+          <div key={name} className={i === index ? "top-scrap" : ""}>
+            <dt>{name}</dt>
+            <dd>{detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
-};
-
-export default AchievementsSection;
+}

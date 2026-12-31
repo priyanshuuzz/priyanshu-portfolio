@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="237" viewBox="0 0 200 237" fill="none">
+  <defs>
+    <linearGradient id="plastic" x2=".7" y2="1">
+      <stop stop-color="#fff9e5"/><stop offset=".78" stop-color="#e3d9bd"/><stop offset="1" stop-color="#cec3a6"/>
+    </linearGradient>
+    <radialGradient id="lcd" r=".75">
+      <stop stop-color="#e0f4af"/><stop offset=".8" stop-color="#b9d783"/><stop offset="1" stop-color="#879d5f"/>
+    </radialGradient>
+    <pattern id="keys" width="15" height="13" patternUnits="userSpaceOnUse" x="10" y="185">
+      <rect width="15" height="13" fill="#847960"/>
+      <rect width="13" height="12" rx="1.5" fill="#beb193"/>
+      <rect width="13" height="10" rx="1.5" fill="#fff8e0"/>
+    </pattern>
+    <pattern id="scan" width="1" height="3" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#41532e" opacity=".09"/>
+    </pattern>
+  </defs>
+  <rect x="15" y="5" width="170" height="163" rx="12" fill="#75694d"/>
+  <rect x="15" y="3" width="170" height="162" rx="12" fill="#ad9e7f"/>
+  <rect x="15" y="1" width="170" height="156" rx="11" fill="url(#plastic)" stroke="#f7efd7" stroke-width="2"/>
+  <rect x="26" y="13" width="148" height="113" rx="11" fill="#fff6d8"/>
+  <rect x="26" y="10" width="148" height="113" rx="11" fill="#bbae8c"/>
+  <rect x="29" y="13" width="142" height="109" rx="11" fill="#5a573f"/>
+  <rect x="34" y="18" width="132" height="99" rx="8" fill="url(#lcd)"/>
+  <rect x="34" y="18" width="132" height="99" rx="8" fill="url(#scan)"/>
+  <g fill="#253f16" font-family="Courier New,monospace" text-anchor="middle" font-weight="bold">
+    <text x="100" y="64" font-size="22" letter-spacing="-.9">WordBlitz</text>
+    <path d="M68 78L78 84L68 90Z"/>
+    <text x="105" y="90" font-size="16" letter-spacing="2">PLAY</text>
+  </g>
+  <rect x="106" y="139" width="64" height="4" rx="2" fill="#fff4d7"/>
+  <rect x="106" y="137" width="64" height="4" rx="2" fill="#473d2a"/>
+  <circle cx="36" cy="139" r="6" fill="#814420"/><circle cx="36" cy="140" r="5" fill="#e86825"/>
+  <path d="M5 183Q5 180 10 180H190Q195 180 195 183L199 230Q199 236 193 236H7Q1 236 1 230Z" fill="#887b5e"/>
+  <path d="M5 181Q5 177 10 177H190Q195 177 195 181L199 223Q199 229 193 229H7Q1 229 1 223Z" fill="url(#plastic)" stroke="#fdf3d7"/>
+  <rect x="9" y="184" width="181" height="40" rx="2" fill="url(#keys)" stroke="#96896c"/>
+  <rect x="56" y="211" width="87" height="10" rx="1.5" fill="#fff8e0"/>
+</svg>

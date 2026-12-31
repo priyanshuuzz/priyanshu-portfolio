@@ -1,31 +1,43 @@
-const AboutSection = () => {
+import { ArrowUpRight, MapPin } from "lucide-react";
+import { profile } from "@/portfolio";
+import AchievementsSection from "./AchievementsSection";
+
+export default function AboutSection() {
   return (
-    <section id="about" className="py-28 md:py-36 border-t border-border">
-      <div className="max-w-[1100px] mx-auto px-6 md:px-10">
-        <span className="text-xs text-primary font-medium tracking-widest mb-6 block uppercase">About</span>
-
-        <div className="grid md:grid-cols-5 gap-12 md:gap-16">
-          <h2 className="md:col-span-2 font-heading text-3xl md:text-4xl font-bold leading-tight text-foreground">
-            Building Systems,
-            <br />
-            Not Just Code<span className="text-primary">.</span>
+    <section id="about" className="band scrapbook">
+      <div className="frame">
+        <div className="desk-portrait">
+          <span className="pencil">Behind the screen</span>
+          <img
+            width="680"
+            height="680"
+            src="/studio-mascot.webp"
+            srcSet="/studio-mascot-small.webp 480w, /studio-mascot.webp 760w"
+            sizes="(max-width: 760px) min(80vw, 370px), min(38vw, 560px)"
+            loading="lazy"
+            alt="My red-cap mascot coding on a laptop"
+          />
+          <span className="location-slip">
+            <MapPin />
+            {profile.location}
+          </span>
+        </div>
+        <div className="journal">
+          <h2>
+            About <em>me</em>
           </h2>
-
-          <div className="md:col-span-3 flex flex-col justify-center">
-            <p className="text-muted-foreground leading-[1.8] text-[15px]">
-              I'm a Computer Science Engineering student specializing in AI, automation,
-              and scalable architecture. I focus on turning complex technical challenges
-              into functional products — from concept through deployment.
-            </p>
-            <p className="text-muted-foreground leading-[1.8] text-[15px] mt-4">
-              My goal is to build systems that compound in value — intelligent, maintainable,
-              and designed for real-world impact.
-            </p>
-          </div>
+          <p className="copy">{profile.bio}</p>
+          <p className="copy">
+            I like making the invisible parts of software easy to follow. In WordBlitz, that means showing
+            whose turn it is and how much time is left. In NETRA, it means showing how two events in a case
+            are connected.
+          </p>
+          <a href="/resume/" className="text-link">
+            View résumé <ArrowUpRight />
+          </a>
+          <AchievementsSection />
         </div>
       </div>
     </section>
   );
-};
-
-export default AboutSection;
+}

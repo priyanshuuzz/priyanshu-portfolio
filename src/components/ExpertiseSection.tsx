@@ -1,75 +1,70 @@
-import { Brain, Code, Layers, Rocket, Zap } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Binary, Braces, Database } from "lucide-react";
+import { projects, projectPath, skills } from "@/portfolio";
 
-const expertise = [
+const findProject = (slug: string) => projects.find((project) => project.slug === slug)!;
+const examples = [
   {
-    icon: Brain,
-    title: "AI Systems",
-    skills: ["Machine Learning", "Data Pipelines", "Neural Networks", "Model Optimization"],
+    icon: Binary,
+    project: findProject("image-captioning"),
+    text: "I used Xception to find visual features and an LSTM to turn them into a sentence.",
   },
   {
-    icon: Code,
-    title: "Full Stack Engineering",
-    skills: ["React/TypeScript", "Node.js", "System Architecture", "API Design"],
+    icon: Braces,
+    project: findProject("synapse"),
+    text: "I built a search interface that talks to the desktop app or the web server depending on where it runs.",
   },
   {
-    icon: Layers,
-    title: "Scalable Design",
-    skills: ["Distributed Systems", "Cloud Architecture", "Performance", "Security"],
-  },
-  {
-    icon: Rocket,
-    title: "Product Execution",
-    skills: ["Rapid Prototyping", "MVP Development", "User Research", "Go-to-Market"],
+    icon: Database,
+    project: findProject("wordblitz"),
+    text: "I used Socket.IO to keep the timer and word chain in sync for two players.",
   },
 ];
 
-import { ScrollReveal } from "@/components/ui/scroll-reveal";
-
-const ExpertiseSection = () => {
+export default function ExpertiseSection() {
+  const [active, setActive] = useState(0);
   return (
-    <section id="expertise" className="py-28 md:py-36 border-t border-border">
-      <div className="max-w-[1100px] mx-auto px-6 md:px-10">
-        <div className="flex items-center gap-3 mb-6">
-          <Zap className="w-5 h-5 text-primary" />
-          <span className="text-xs text-primary font-medium tracking-widest uppercase">Technical Arsenal</span>
-        </div>
-        <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-6">
-          Core Competencies<span className="text-primary">.</span>
+    <section className="band frame toolkit" id="expertise">
+      <div className="kit-title">
+        <h2>
+          My <em>toolkit</em>
         </h2>
-        <p className="text-muted-foreground max-w-2xl text-base leading-relaxed mb-14">
-          Deep expertise across the AI development stack — from data engineering and model architecture 
-          to production deployment and user experience optimization.
-        </p>
-
-        <ScrollReveal direction="up" delay={100}>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {expertise.map((item, index) => (
-              <ScrollReveal key={item.title} direction="up" delay={150 + index * 100}>
-                <div
-                  className="group p-6 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
-                >
-                  <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-colors">
-                    <item.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="font-heading text-lg font-bold text-foreground mb-4">
-                    {item.title}
-                  </h3>
-                  <ul className="space-y-2">
-                    {item.skills.map((skill) => (
-                      <li key={skill} className="text-sm text-muted-foreground flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0"></span>
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </ScrollReveal>
+        <p className="pencil">Pick a key to see it in action</p>
+      </div>
+      <div className="tool-deck" data-reveal>
+        <div className="keybed">
+          {skills.map(([area, ...stack], i) => {
+            const Icon = examples[i].icon;
+            return (
+              <button
+                className="keycap"
+                key={area}
+                aria-pressed={i === active}
+                aria-controls="usage"
+                onClick={() => setActive(i)}
+              >
+                <Icon />
+                <span>{area}</span>
+                <small>{stack.join(" · ")}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="usage" id="usage" aria-live="polite">
+          {examples.map(({ project, text }, i) => (
+            <div key={project.slug} className={i === active ? "selected-example" : ""}>
+              <img loading="lazy" width="260" height="174" src={"/" + project.slug + "-small.webp"} alt="" />
+              <div>
+                <h3>{project.title}</h3>
+                <p>{text}</p>
+                <a className="text-link" href={projectPath(project)}>
+                  See case study <ArrowUpRight />
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
-};
-
-export default ExpertiseSection;
+}

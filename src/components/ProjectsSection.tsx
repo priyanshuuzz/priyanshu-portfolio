@@ -1,126 +1,144 @@
-import { Github, ExternalLink, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { profile, projectPath, projects, repo } from "@/portfolio";
 
-const projects = [
-  {
-    title: "AI Finance Tracker",
-    problem: "Manual expense tracking consumed hours and lacked actionable insights for financial decision-making.",
-    approach: "Built intelligent desktop analytics application with automated categorization, real-time spending patterns, and predictive budget recommendations.",
-    stack: ["Python", "PyQt5", "SQLite", "Data Analytics"],
-    outcome: "Reduced financial management time by 80% while providing real-time visibility into spending patterns and trends.",
-    githubUrl: "https://github.com/priyanshuuzz/ai-finance-tracker",
-  },
-  {
-    title: "Smart Automation Engine",
-    problem: "Engineering teams wasted 15+ hours weekly on repetitive workflow tasks and manual process coordination.",
-    approach: "Developed logic-driven automation framework with intelligent task routing, error handling, and performance monitoring.",
-    stack: ["Python", "Workflow Automation", "API Integration", "Monitoring"],
-    outcome: "Eliminated 90% of manual workflow overhead while improving process reliability and team productivity.",
-    githubUrl: "https://github.com/priyanshuuzz/automation-engine",
-  },
-  {
-    title: "Civic Intelligence Platform",
-    problem: "Public data sources were fragmented and inaccessible, limiting informed civic decision-making and community engagement.",
-    approach: "Architected scalable data aggregation system with intelligent parsing, real-time updates, and actionable insight generation.",
-    stack: ["System Design", "Data Engineering", "API Architecture", "Real-time Processing"],
-    outcome: "Created unified intelligence framework serving 10,000+ users with actionable civic data and decision support.",
-    githubUrl: "https://github.com/priyanshuuzz/civic-intelligence",
-  },
-];
-
-import { ScrollReveal } from "@/components/ui/scroll-reveal";
-
-const ProjectsSection = () => {
+export default function ProjectsSection() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const wrap = (i: number) => (i + projects.length) % projects.length;
+  useEffect(() => {
+    const list = tabs.current;
+    const tab = list?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    if (!tab || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, [active]);
   return (
-    <section id="projects" className="py-28 md:py-36 border-t border-border">
-      <div className="max-w-[1100px] mx-auto px-6 md:px-10">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-primary font-medium tracking-widest uppercase">Case Studies</span>
-          </div>
-          <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
-            View All Projects
-            <ArrowRight className="w-3 h-3" />
+    <section className="band files" id="projects" aria-labelledby="selected-work">
+      <div className="frame">
+        <div className="section-head">
+          <h2 id="selected-work">
+            Selected <em>projects</em>
+          </h2>
+          <a
+            className="text-link"
+            href={profile.github + "?tab=repositories"}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            All on GitHub <ArrowUpRight />
           </a>
         </div>
-        
-        <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-6">
-          Proven Solutions<span className="text-primary">.</span>
-        </h2>
-        <p className="text-muted-foreground max-w-2xl text-base leading-relaxed mb-14">
-          Real-world applications of AI and systems thinking. Each project demonstrates 
-          end-to-end execution from problem identification through production deployment.
-        </p>
-
-        <ScrollReveal direction="up" delay={100}>
-          <div className="grid md:grid-cols-3 gap-8">
-            {projects.map((project, index) => (
-              <ScrollReveal key={project.title} direction="up" delay={150 + index * 150}>
-                <div
-                  className="group flex flex-col rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-xl transition-all duration-300 hover:-translate-y-2 overflow-hidden"
-                >
-                  <div className="p-6 pb-0">
-                    <h3 className="font-heading text-xl font-bold text-foreground mb-4 group-hover:text-primary transition-colors">
-                      {project.title}
-                    </h3>
-                  </div>
-
-                  <div className="flex-1 px-6 space-y-4">
-                    <div className="pb-2">
-                      <span className="text-xs font-bold tracking-wider text-foreground/60 uppercase block mb-2">Problem</span>
-                      <p className="text-muted-foreground leading-relaxed text-sm">{project.problem}</p>
-                    </div>
-                    
-                    <div className="pb-2">
-                      <span className="text-xs font-bold tracking-wider text-foreground/60 uppercase block mb-2">Approach</span>
-                      <p className="text-muted-foreground leading-relaxed text-sm">{project.approach}</p>
-                    </div>
-                    
-                    <div className="pt-2 border-t border-border/50">
-                      <span className="text-xs font-bold tracking-wider text-primary/80 uppercase block mb-2">Outcome</span>
-                      <p className="text-muted-foreground leading-relaxed text-sm font-medium">{project.outcome}</p>
-                    </div>
-                  </div>
-
-                  <div className="p-6 pt-0">
-                    <div className="flex flex-wrap gap-1.5 mb-5">
-                      {project.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-primary/10 text-primary/90 border border-primary/20"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex gap-3">
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`View ${project.title} source code on GitHub`}
-                        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors flex-1 justify-center py-2 rounded-lg border border-border/50 hover:border-primary/30"
-                      >
-                        <Github className="w-4 h-4" />
-                        Code
-                      </a>
-                      <a
-                        href="#"
-                        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors flex-1 justify-center py-2 rounded-lg border border-border/50 hover:border-primary/30"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        Live
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
+        <div className={"file-box scene-" + projects[active].slug} data-reveal>
+          <div
+            className="file-tabs"
+            role="tablist"
+            aria-label="Projects"
+            ref={tabs}
+            onKeyDown={(e) => {
+              const next: Record<string, number> = {
+                ArrowLeft: wrap(active - 1),
+                ArrowRight: wrap(active + 1),
+                Home: 0,
+                End: projects.length - 1,
+              };
+              if (typeof next[e.key] !== "number") return;
+              e.preventDefault();
+              setActive(next[e.key]);
+              tabs.current?.querySelectorAll("button")[next[e.key]]?.focus();
+            }}
+          >
+            {projects.map((p, i) => (
+              <button
+                key={p.slug}
+                className={"scene-" + p.slug}
+                role="tab"
+                id={"tab-" + p.slug}
+                aria-selected={active === i}
+                tabIndex={active === i ? 0 : -1}
+                aria-controls={"file-" + p.slug}
+                onClick={() => setActive(i)}
+              >
+                <span aria-hidden="true">0{i + 1}</span>
+                {p.title}
+              </button>
             ))}
           </div>
-        </ScrollReveal>
+          <div
+            className="file-sleeve"
+            onTouchStart={(e) => {
+              start.current =
+                e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }}
+            onTouchCancel={() => {
+              start.current = null;
+            }}
+            onTouchEnd={(e) => {
+              if (!start.current) return;
+              const dx = e.changedTouches[0].clientX - start.current.x;
+              const dy = e.changedTouches[0].clientY - start.current.y;
+              start.current = null;
+              if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6)
+                setActive(wrap(active + (dx < 0 ? 1 : -1)));
+            }}
+          >
+            {projects.map((p, i) => (
+              <article
+                id={"file-" + p.slug}
+                role="tabpanel"
+                aria-labelledby={"tab-" + p.slug}
+                key={p.slug}
+                className={"project-file scene-" + p.slug + (active === i ? " current-file" : "")}
+              >
+                <a className="model" href={projectPath(p)} tabIndex={-1} aria-label={"View " + p.title}>
+                  <img
+                    src={"/" + p.slug + ".webp"}
+                    srcSet={"/" + p.slug + "-small.webp 480w, /" + p.slug + ".webp 940w"}
+                    sizes="(max-width: 760px) min(75vw, 350px), min(42vw, 600px)"
+                    alt=""
+                    loading="lazy"
+                    width="900"
+                    height="600"
+                  />
+                </a>
+                <div className="file-description">
+                  <p className="pencil">{p.category}</p>
+                  <h3>{p.title}</h3>
+                  <p className="copy">{p.summary}</p>
+                  <p className="tech">{p.stack.join(" · ")}</p>
+                  <div className="file-links">
+                    <a
+                      className="action primary"
+                      href={projectPath(p)}
+                      aria-label={"Explore project · " + p.title}
+                    >
+                      Explore project <ArrowUpRight />
+                    </a>
+                    <a className="text-link" href={repo(p)} target="_blank" rel="noopener noreferrer">
+                      <Github />
+                      Source
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="file-pager">
+            <button aria-label="Previous project" onClick={() => setActive(wrap(active - 1))}>
+              <ArrowLeft />
+            </button>
+            <span aria-live="polite">
+              <span className="sr-only">{projects[active].title} </span>0{active + 1} / 0{projects.length}
+            </span>
+            <button aria-label="Next project" onClick={() => setActive(wrap(active + 1))}>
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
-};
-
-export default ProjectsSection;
+}

@@ -1,121 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
+}
+
 @layer base {
   :root {
-    --background: 225 44% 4%;
-    --foreground: 210 40% 98%;
-
-    --card: 225 44% 7%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 225 44% 7%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 225 30% 12%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 225 30% 14%;
-    --muted-foreground: 215 16% 65%;
-
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 225 20% 15%;
-    --input: 225 20% 15%;
-    --ring: 217 91% 60%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 225 44% 5%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 225 30% 12%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 225 20% 15%;
-    --sidebar-ring: 217 91% 60%;
+    color-scheme: light;
+    --background: 43 55% 95%;
+    --foreground: 34 25% 15%;
+    --primary: 10 72% 43%;
+    --primary-foreground: 45 100% 98%;
+    --secondary: 41 40% 90%;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: 34 8% 35%;
+    --accent: 36 46% 87%;
+    --accent-foreground: var(--foreground);
+    --card: 44 64% 97%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --border: 37 21% 80%;
+    --ring: var(--primary);
+    --input: var(--border);
+    --destructive: 0 75% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --radius: .75rem;
+    --paper: #faf6e9;
+    --green: #32592d;
+    --serif: "Instrument Serif", Georgia, serif;
+    --hand: "Caveat", cursive;
+    --ink: hsl(var(--foreground));
+    --soft: hsl(var(--muted-foreground));
+    --red: hsl(var(--primary));
+    --poppy: #c74723;
+    --line: hsl(var(--border));
+    --display: "Manrope", sans-serif;
+    --mono: "IBM Plex Mono", monospace;
+    --header: 88px;
+    --space: clamp(64px, 7vw, 104px);
+    --ease: cubic-bezier(.22,1,.36,1);
   }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
+  * { @apply border-border; }
+  html { scroll-padding-top: var(--header); background: var(--paper); }
+  html:not(.lenis) { scroll-behavior: smooth; }
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
-    font-weight: 400;
+    margin: 0;
+    color: var(--ink);
+    font-family: "DM Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-  }
+  h1,h2,h3 { font-family: var(--display); line-height: 1.1; font-weight: 670; letter-spacing: -.04em; text-wrap: balance; }
+  h2 { font-size: clamp(2.25rem,4vw,3.75rem); }
+  h3 { font-size: clamp(1.35rem,1.85vw,1.75rem); letter-spacing: -.032em; }
+  a, button, summary { -webkit-tap-highlight-color: transparent; transition: color .2s, background-color .2s, border-color .2s; }
+  button, summary { cursor: pointer; }
+  button, a { touch-action: manipulation; }
+  svg.lucide { flex-shrink: 0; width: 20px; height: 20px; stroke-width: 1.7; }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+  ::selection { color: var(--ink); background: #ffc9a7; }
 }
-
-@layer utilities {
-  .font-heading {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-  }
-  .font-body {
-    font-family: 'Inter', sans-serif;
-  }
-  
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
-}
-
-/* Enhanced scrollbar styling */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: hsl(225 44% 4%);
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(225 20% 20%);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(217 91% 60%);
-}
-
-/* Enhanced focus states */
-*:focus-visible {
-  outline: 2px solid hsl(217 91% 60%);
-  outline-offset: 2px;
-}
-
-/* Selection styling */
-::selection {
-  background: hsl(217 91% 60% / 20%);
-  color: hsl(210 40% 98%);
-}
-
-/* Smooth transitions for all interactive elements */
-a, button, input, textarea, select {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+@media (prefers-reduced-motion: reduce) {
+  html:not(.lenis) { scroll-behavior: auto; }
+  *:not(.moving), *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }

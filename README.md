@@ -1,73 +1,39 @@
-# Welcome to your Lovable project
+# Priyanshu Ojha’s portfolio
 
-## Project info
+The app uses React, TypeScript, Vite and Tailwind. The build generates static pages for the homepage, each project and the résumé. The browser adds navigation, a stampable passport and WordBlitz puzzles to that HTML.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Run locally
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Use the Node 22 version in `.nvmrc` with npm. The npm lockfile is current.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Open [the local development site](http://127.0.0.1:8081/). To review the pre-rendered pages and social previews, run the production build and open [the preview](http://127.0.0.1:4187/).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run preview -- --port 4187
+```
 
-**Use GitHub Codespaces**
+## Content and artwork
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- Edit `src/portfolio.ts` for contact information, project details, skills and questions. The résumé and metadata share that data. Review availability and project details before publishing.
+- Each project uses a local paper illustration in `public/<slug>.webp`. The AgriShield and Synapse demonstrations in `src/components/ProjectExamples.tsx` use illustrative data and run locally.
+- Change the theme in `src/index.css` and page layouts in `src/App.css`, `src/desk.css`, `src/book.css` and `src/studio.css`. The font files are bundled locally.
+- The desk uses local WebP assets, CSS and SVG. The three solo challenges live in `src/components/WordBlitz.tsx`. To play, open the miniature computer or visit `/projects/wordblitz/`.
 
-## What technologies are used for this project?
+## Publishing
 
-This project is built with:
+`netlify.toml` builds with npm and serves `dist`. All page paths have their own HTML files. Retain `404.html` for missing URLs and avoid a wildcard redirect to the homepage.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+The default public origin is `https://priyanshu-ojha.netlify.app`. Set `VITE_SITE_URL` to the new origin before building if the domain changes. The build generates canonical URLs, JSON-LD, social preview images, `sitemap.xml`, `robots.txt` and a plain-text `llms.txt` project index. Search engines and assistants decide which pages to include.
 
-## How can I deploy this project?
+## Design credits
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The previous hero adapted [React Bits BlurText](https://reactbits.dev/text-animations/blur-text) by David Haz under the [bundled license](public/react-bits-license.txt). The design review used [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0), UI UX Pro Max, Impeccable and 0design’s audit. See [the tool notes](DESIGN.md) for the design decisions.
