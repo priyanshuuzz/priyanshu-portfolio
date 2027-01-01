@@ -1,0 +1,241 @@
+.ask-trigger,
+.ask-icon,
+.ask-form button,
+.ask-mic span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+.ask-trigger {
+  color: var(--green);
+  border: 1px solid #9ca981;
+  background: #eff1d8;
+}
+.ask-trigger:hover,
+.ask-icon:hover,
+.ask-prompts button:hover {
+  background: #e1e9c6;
+}
+.ask-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: #28331566;
+  backdrop-filter: blur(5px);
+}
+.ask-panel {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 76;
+  width: min(460px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow:
+    0 14px 45px #17261140,
+    0 3px 1px #b5ac91;
+  padding: clamp(16px, 4vw, 27px);
+  outline: 0;
+  animation: ask-in 0.25s var(--ease);
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -45%);
+  }
+}
+.ask-top,
+.ask-mic,
+.ask-prompts,
+.ask-lang,
+.ask-form,
+.ask-answer div,
+.ask-answer a {
+  display: flex;
+  align-items: center;
+}
+.ask-top h2 {
+  font: 400 clamp(1.6rem, 6.2vw, 2.2rem)/1.05 var(--serif);
+  letter-spacing: -0.02em;
+  flex: 1;
+  margin: 0 6px;
+}
+.ask-panel [lang="hi"] h2 {
+  font: 600 1.25rem/1.5 sans-serif;
+}
+.ask-icon[aria-pressed="true"] {
+  color: var(--green);
+  background: #e4ebce;
+}
+.ask-desc,
+.ask-note,
+.ask-answer small {
+  display: block;
+  color: #655a47;
+  font-size: 0.94rem;
+  margin: 12px 0;
+}
+.ask-lang {
+  margin: auto;
+  width: fit-content;
+  background: #eae5d4;
+  border-radius: 24px;
+  padding: 3px;
+}
+.ask-lang button {
+  padding: 8px 20px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 24px;
+}
+.ask-lang button[aria-pressed="true"],
+.ask-form button,
+.ask-mic span {
+  background: var(--green);
+  color: white;
+}
+.ask-mic {
+  flex-direction: column;
+  margin: 24px auto 14px;
+  gap: 12px;
+  color: var(--green);
+}
+.ask-mic span {
+  height: 68px;
+  width: 68px;
+  box-shadow:
+    0 0 0 7px #cedcab,
+    0 6px 17px #3f511644;
+  transition: transform 0.2s;
+}
+.ask-mic:hover span {
+  transform: scale(1.05);
+}
+.ask-mic svg.lucide {
+  width: 30px;
+  height: 30px;
+}
+.ask-mic.listening span {
+  background: var(--red);
+  box-shadow: 0 0 0 7px #ffcbac;
+}
+.ask-mic.listening svg.lucide {
+  width: 20px;
+}
+.ask-mic b {
+  font-weight: 620;
+}
+.ask-prompts {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 14px 0;
+}
+.ask-prompts button {
+  padding: 9px 12px;
+  border: 1px solid #c8c3a9;
+  border-radius: 24px;
+  font-size: 0.87rem;
+}
+.ask-form {
+  background: #fffdf5;
+  border-radius: 32px;
+  border: 1px solid #aaa182;
+  padding: 5px 5px 5px 18px;
+}
+.ask-form input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  outline: none;
+}
+.ask-form:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.ask-form button:disabled {
+  background: #e4e5d2;
+  color: #66664e;
+}
+.ask-note {
+  text-align: center;
+  font-size: 0.78rem;
+  margin: 12px 0 0;
+}
+.ask-answer {
+  background: #e6edcc;
+  border-radius: 10px;
+  padding: 14px 18px;
+  overflow-wrap: anywhere;
+}
+.ask-answer small {
+  margin: 0 0 6px;
+}
+.ask-answer div {
+  gap: 12px;
+  justify-content: space-between;
+  color: var(--green);
+  margin-top: 8px;
+  font-weight: 600;
+}
+.ask-answer a,
+.ask-answer button,
+.ask-abort {
+  min-height: 38px;
+}
+.ask-abort {
+  display: block;
+  margin: 0 auto 10px;
+  text-decoration: underline;
+}
+.ask-error {
+  color: #923618;
+  margin: 12px 0;
+}
+@media (min-width: 881px) and (max-width: 1320px) {
+  .availability {
+    display: none;
+  }
+  .header-actions {
+    gap: 12px;
+  }
+}
+@media (max-width: 414px) {
+  .header-content .header-actions {
+    gap: 3px;
+  }
+  .header-content .contact-action {
+    padding-inline: 12px;
+  }
+  .header-content .contact-action svg {
+    display: none;
+  }
+  .header-content .brand {
+    font-size: 1.55rem;
+  }
+  .ask-trigger {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 354px) {
+  .header-content .brand > span {
+    display: none;
+  }
+  .ask-top img {
+    display: none;
+  }
+}
+@media print, (scripting: none) {
+  .ask-trigger,
+  .ask-shade,
+  .ask-panel {
+    display: none;
+  }
+}

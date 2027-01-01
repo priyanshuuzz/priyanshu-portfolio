@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import PortfolioAssistant from "./PortfolioAssistant";
 import { motion } from "motion/react";
 
 const destinations = [
@@ -67,6 +68,7 @@ export default function Navbar({ home }: { home: boolean }) {
         <nav aria-label="Main" className="desktop-links">{links}</nav>
         <div className="header-actions">
           <span className="availability">Open to internships</span>
+          <PortfolioAssistant />
           <a href={home ? "#contact" : "/#contact"} className="action contact-action" onClick={close}>
             Let’s talk <ArrowUpRight />
           </a>

@@ -1,0 +1,4 @@
+TinyASR by dkaraush and contributors
+https://github.com/dkaraush/tinyasr/tree/388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454
+Unmodified tinyasr.wasm, en-ru-uk.tzf.gz and hi-mr-ur.tzf.gz from the above release. Apache License 2.0, see LICENSE.txt. The Silero VAD model distributed by TinyASR is covered by the MIT license in SILERO-LICENSE.txt.
+The portfolio uses its own single-threaded WebAssembly integration.
