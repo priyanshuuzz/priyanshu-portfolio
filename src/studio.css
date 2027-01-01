@@ -17,7 +17,8 @@
 .files {
   padding-block: clamp(48px, 5vw, 84px) var(--space);
   overflow: clip;
-  background: linear-gradient(155deg, #fffcf2, #f2ead4);
+  border-top: none;
+  background: linear-gradient(180deg, #fffcf2, #f2ead4);
 }
 .files .section-head {
   margin-bottom: clamp(29px, 3vw, 48px);

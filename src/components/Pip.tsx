@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 // Each moving part pivots around its joint in this 144 × 148 drawing.
-export default function Pip({ mood = "idle" }: { mood?: string }) {
+export default function Pip({ mood = "idle", cursor = false }: { mood?: string; cursor?: boolean }) {
   const id = useId().replace(/:/g, "");
   const paint = (name: string) => "url(#" + id + name + ")";
   return (
@@ -57,14 +57,30 @@ export default function Pip({ mood = "idle" }: { mood?: string }) {
           <path d="M84 85Q92 95 102 94Q111 92 109 100Q99 109 80 96Z" />
           <g className="pip-wand">
             <path d="M61 83Q49 94 39 87L36 94Q48 105 64 95Z" />
-            <path d="M39 104L22 66" strokeWidth="4" />
-            <path d="M39 104L22 66" stroke="#f6bb46" strokeWidth="1.5" />
-            <path
-              d="M19 53L24 61L33 61L27 69L30 78L20 74L12 79L13 69L6 63L16 62Z"
-              fill="#ffcf41"
-              stroke="#9f571b"
-            />
-            <path d="M20 60L19 65L14 66" stroke="#fff6c7" />
+            {cursor ? (
+              <g className="pip-pointer-wand">
+                <path d="M41 102L-6 26" strokeWidth="5" />
+                <path d="M41 102L-6 26" stroke="#f9cb54" strokeWidth="2" />
+                <path
+                  d="M-14 14L-2 20L8 14L7 26L16 34L3 36L-2 47L-9 36L-22 34L-12 26Z"
+                  fill="#ffcd38"
+                  stroke="#693011"
+                  strokeWidth="2.6"
+                />
+                <path d="M-9 20L-6 26L-12 31" stroke="#fff7af" strokeWidth="3" />
+              </g>
+            ) : (
+              <>
+                <path d="M39 104L22 66" strokeWidth="4" />
+                <path d="M39 104L22 66" stroke="#f6bb46" strokeWidth="1.5" />
+                <path
+                  d="M19 53L24 61L33 61L27 69L30 78L20 74L12 79L13 69L6 63L16 62Z"
+                  fill="#ffcf41"
+                  stroke="#9f571b"
+                />
+                <path d="M20 60L19 65L14 66" stroke="#fff6c7" />
+              </>
+            )}
             <circle cx="33" cy="89" r="5.4" />
           </g>
         </g>

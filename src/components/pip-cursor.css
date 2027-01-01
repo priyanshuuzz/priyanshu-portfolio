@@ -1,0 +1,96 @@
+.pip-cursor,
+.pip-burst {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  width: 0;
+  height: 0;
+  user-select: none;
+  visibility: hidden;
+  will-change: transform;
+}
+.pip-cursor *,
+.pip-burst * {
+  pointer-events: none;
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html.pip-mouse,
+  html.pip-mouse * {
+    cursor: none !important;
+  }
+  .pip-mouse .pip-cursor,
+  .pip-mouse .pip-burst {
+    visibility: visible;
+  }
+  .pip-mouse .ask-trigger > .pip {
+    display: none;
+  }
+  .pip-mouse .ask-trigger[data-perch="welcome"] {
+    pointer-events: none;
+  }
+  .pip-mouse .pip-invite {
+    pointer-events: auto;
+  }
+  .pip-mouse .ask-trigger[data-perch="welcome"]:focus-visible {
+    outline: none;
+  }
+  .pip-mouse .ask-trigger:focus-visible .pip-invite {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+    border-radius: 45%;
+  }
+  .pip-mouse .ask-trigger:not([data-perch="welcome"]) .pip-chat-icon {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin: auto;
+    padding: 9px;
+    color: var(--green);
+    background: var(--paper);
+    box-shadow: 0 3px 8px #3c352221;
+    border: 1px solid #96a17b;
+    border-radius: 50%;
+  }
+}
+/* In Pip's 144 × 148 drawing the tip is at (-14,14).
+   Reversing the wand around the hand at y=89 puts the tip at (-14,164). */
+.pip-cursor .pip {
+  width: clamp(94px, 7.9vw, 122px);
+  height: auto;
+  transform: translate(9.72222%, -9.45946%);
+  filter: drop-shadow(0 1px 0 #fffbdc) drop-shadow(0 3px 3px #46271436);
+}
+.pip-cursor.pip-above .pip {
+  transform: translate(9.72222%, -110.81081%);
+}
+.pip-cursor.pip-above .pip-pointer-wand {
+  transform: translateY(178px) scaleY(-1);
+}
+.pip-cursor .pip-wand,
+.pip-cursor .pip-float {
+  animation: none;
+}
+.pip-cursor .pip-wing {
+  animation-duration: 0.24s;
+}
+.pip-cursor .pip-head {
+  animation: pip-nod 2.3s ease-in-out infinite alternate;
+}
+.pip-burst i {
+  position: absolute;
+  inset: -7px auto auto -7px;
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  background: #ffb51a;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+}
+.pip-burst i:nth-child(even) {
+  background: #eb653c;
+}
+.pip-burst i:nth-child(3n) {
+  background: #95c850;
+}

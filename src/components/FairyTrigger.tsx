@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { MessageCircleMore } from "lucide-react";
 import Pip from "./Pip";
+import PipCursor from "./PipCursor";
 
 export default function FairyTrigger({ open }: { open: boolean }) {
   const dock = useRef<HTMLSpanElement>(null);
@@ -98,10 +100,11 @@ export default function FairyTrigger({ open }: { open: boolean }) {
         ref={sprite}
         className="ask-trigger"
         title="Talk to Pip, your portfolio fairy"
-        aria-label="Open voice assistant, Pip the portfolio fairy"
+        aria-label="Talk to me! Open voice assistant, Pip the portfolio fairy"
         data-hidden={open}
       >
         <Pip />
+        <MessageCircleMore className="pip-chat-icon" aria-hidden="true" />
         <span className="pip-invite">
           <svg viewBox="0 0 168 86" fill="#fffef6" stroke="#6d643f" strokeWidth="1.8" aria-hidden="true">
             <path d="M28 67C2 68-4 35 21 30C21 15 38 6 53 13C65 -2 94 0 105 14C120 5 141 15 141 30C162 35 160 64 138 66C132 80 111 81 101 74C88 85 66 84 55 75C44 80 32 77 28 67Z" />
@@ -111,6 +114,7 @@ export default function FairyTrigger({ open }: { open: boolean }) {
           <span>Talk to me!</span>
         </span>
       </Dialog.Trigger>
+      {!open && <PipCursor />}
     </span>
   );
 }

@@ -721,3 +721,57 @@ body {
 @media (max-width: 700px) {
   .split { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* A soft green edge between the cutting mat and the first project folder. */
+.desk-horizon {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  height: clamp(106px, 17svh, 184px);
+  view-timeline-name: --desk-turn;
+  view-timeline-inset: 0;
+}
+.desk-horizon::before {
+  content: "";
+  position: absolute;
+  inset: -40% -12% -4px;
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 53% 78% at 50% 105%,
+    #fffcf2 0% 92%, #fdfbef 95%, #f2f4dc 98%, #d1e1aaed 101%,
+    #a9cc79a1 107%, #83ad574c 116%, #81ac4a13 127%, transparent 135%);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .desk-horizon::before {
+      animation: desk-rise linear both;
+      animation-timeline: --desk-turn;
+      animation-range: entry 0% exit 100%;
+    }
+    .desk-layout {
+      view-timeline-name: --passport-scroll;
+      view-timeline-inset: var(--header) 0;
+    }
+    .desk .scene {
+      animation: desk-drift linear both;
+      animation-timeline: --passport-scroll;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes desk-rise {
+  from { transform: scale(1.32, .8); }
+  to { transform: scale(.91, 1.28); }
+}
+@keyframes desk-drift {
+  to { translate: 0 min(9svh, 86px); }
+}
+@media (max-width: 760px) {
+  .desk-horizon { height: clamp(80px, 11svh, 110px); }
+  @keyframes desk-drift {
+    to { translate: 0 3svh; }
+  }
+}
+@media print {
+  .desk-horizon { display: none; }
+}

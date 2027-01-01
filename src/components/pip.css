@@ -21,6 +21,9 @@
     width 0.55s,
     height 0.55s;
 }
+.pip-chat-icon {
+  display: none;
+}
 .pip {
   display: block;
   width: 100%;

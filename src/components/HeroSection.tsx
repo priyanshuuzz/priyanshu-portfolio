@@ -113,6 +113,7 @@ export default function HeroSection() {
         </div>
       </div>
       <div className="light" aria-hidden="true" />
+      <div className="desk-horizon" aria-hidden="true" />
       <picture>
         <source media="(max-width: 760px)" srcSet="/vine-mobile.webp" />
         <img className="vine" src="/vine.webp" alt="" width="580" height="580" />
