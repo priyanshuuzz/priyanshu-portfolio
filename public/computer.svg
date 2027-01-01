@@ -24,9 +24,9 @@
   <rect x="34" y="18" width="132" height="99" rx="8" fill="url(#lcd)"/>
   <rect x="34" y="18" width="132" height="99" rx="8" fill="url(#scan)"/>
   <g fill="#253f16" font-family="Courier New,monospace" text-anchor="middle" font-weight="bold">
-    <text x="100" y="64" font-size="22" letter-spacing="-.9">WordBlitz</text>
+    <text x="100" y="64" font-size="22" letter-spacing="-.9">Desk OS</text>
     <path d="M68 78L78 84L68 90Z"/>
-    <text x="105" y="90" font-size="16" letter-spacing="2">PLAY</text>
+    <text x="105" y="90" font-size="16" letter-spacing="2">OPEN</text>
   </g>
   <rect x="106" y="139" width="64" height="4" rx="2" fill="#fff4d7"/>
   <rect x="106" y="137" width="64" height="4" rx="2" fill="#473d2a"/>

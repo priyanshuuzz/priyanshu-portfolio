@@ -4,25 +4,84 @@ import { profile, projectPath, projects, repo } from "@/portfolio";
 
 export default function ProjectsSection() {
   const [active, setActive] = useState(0);
+  const section = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const wrap = (i: number) => (i + projects.length) % projects.length;
+  // Native scrolling drives the sticky folder. Manual tab selections stay put
+  // until the next scroll checkpoint. Never hide a focused project link.
+  useEffect(() => {
+    const root = section.current!;
+    const frame = root.querySelector<HTMLElement>(".frame")!;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    let last = -1,
+      travel = 0,
+      header = 0,
+      raf = 0;
+    function sync() {
+      raf = 0;
+      if (!travel) return;
+      const distance = header - root.getBoundingClientRect().top;
+      const index = Math.round(Math.min(1, Math.max(0, distance / travel)) * (projects.length - 1));
+      if (index === last) return;
+      last = index;
+      if (
+        distance < -innerHeight ||
+        distance > travel + innerHeight ||
+        root.querySelector(".file-sleeve :focus-visible, .file-tabs :focus-visible")
+      )
+        return;
+      setActive(index);
+    }
+    function scroll() {
+      if (travel && !raf) raf = requestAnimationFrame(sync);
+    }
+    function measure() {
+      header = document.querySelector(".site-header")?.clientHeight ?? 0;
+      root.toggleAttribute("data-static", frame.offsetHeight + header + 48 > innerHeight);
+      travel =
+        getComputedStyle(frame).position === "sticky" ? root.offsetHeight - frame.offsetHeight - 48 : 0;
+      scroll();
+    }
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(frame);
+    motion.addEventListener("change", measure);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", scroll, { passive: true });
+    measure();
+    return () => {
+      observer?.disconnect();
+      motion.removeEventListener("change", measure);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", scroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   useEffect(() => {
     const list = tabs.current;
     const tab = list?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
-    if (!tab || list.scrollWidth <= list.clientWidth) return;
-    list.scrollTo({
-      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
+    if (!tab) return;
+    function centerTab() {
+      if (list.scrollWidth <= list.clientWidth) return;
+      list.scrollTo({
+        left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+    centerTab();
+    window.addEventListener("resize", centerTab);
+    return () => window.removeEventListener("resize", centerTab);
   }, [active]);
   return (
-    <section className="band files" id="projects" aria-labelledby="selected-work">
+    <section ref={section} className="band files" id="projects" aria-labelledby="selected-work">
       <div className="frame">
         <div className="section-head">
           <h2 id="selected-work">
             Selected <em>projects</em>
           </h2>
+          <span className="file-cue" aria-hidden="true">
+            Scroll to turn the files ↓
+          </span>
           <a
             className="text-link"
             href={profile.github + "?tab=repositories"}

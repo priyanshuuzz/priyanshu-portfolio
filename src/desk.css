@@ -356,7 +356,7 @@ body {
     transparent 0.9cqw 1.36cqw
   );
 }
-.machine {
+.computer-prop {
   position: absolute;
   right: 4%;
   bottom: 7%;
@@ -365,7 +365,7 @@ body {
   filter: drop-shadow(0.35cqw 1cqw 0.5cqw #28341763) drop-shadow(1cqw 2.1cqw 1.4cqw #3035144a);
   transition: transform 0.4s var(--ease);
 }
-.machine img {
+.computer-prop img {
   width: 100%;
   height: auto;
 }
@@ -373,7 +373,7 @@ body {
   .closed-book:hover {
     transform: translateY(-1.2%) rotate(-6deg);
   }
-  .machine:hover {
+  .computer-prop:hover {
     transform: rotate(4deg) translateY(-4%);
   }
   .ticket:hover {
@@ -497,7 +497,7 @@ body {
   .closed-book {
     left: 10%;
   }
-  .machine {
+  .computer-prop {
     bottom: 9%;
     width: 27%;
     right: 6%;
@@ -564,7 +564,7 @@ body {
   }
 }
 @media (scripting: none) {
-  .machine,
+  .computer-prop,
   .invitation {
     display: none;
   }
@@ -689,18 +689,18 @@ body {
   .closed-book img {
     filter: none;
   }
-  .machine {
+  .computer-prop {
     filter: none;
   }
-  .machine::before,
-  .machine::after {
+  .computer-prop::before,
+  .computer-prop::after {
     content: "";
     position: absolute;
     inset: 1% 9% 30%;
     box-shadow: 3px 6px 6px #28371477;
     z-index: -1;
   }
-  .machine::after {
+  .computer-prop::after {
     inset: 77% 2% 2%;
   }
   .closed-book::before {

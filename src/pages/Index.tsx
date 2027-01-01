@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import {useExplore} from "@/collection";
 import HeroSection from "@/components/HeroSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import AboutSection from "@/components/AboutSection";
@@ -6,6 +7,7 @@ import ExpertiseSection from "@/components/ExpertiseSection";
 import VisionSection from "@/components/VisionSection";
 
 export default function Index() {
+  useExplore();
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!("IntersectionObserver" in window) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;

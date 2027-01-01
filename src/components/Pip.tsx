@@ -120,6 +120,12 @@ export default function Pip({ mood = "idle", cursor = false }: { mood?: string; 
               </g>
             ))}
           </g>
+          {cursor && <g className="pip-expression" strokeWidth="3" fill="none">
+             <path className="happy-eyes" d="M49 65Q55 54 61 65 M77 65Q83 54 89 65"/>
+             <path className="sleep-eyes" d="M49 63Q55 70 61 63 M77 63Q83 70 89 63"/>
+             <path className="sleep-eyes" d="M118 43h10l-10 10h10M126 22h14l-14 14h14" stroke="#31542c"/>
+             <path className="happy-eyes" fill="#f76840" stroke="#88311c" d="M128 23C113 8 105 29 128 43C150 27 140 10 128 23Z"/>
+          </g>}
           <path
             className="pip-mouth"
             d="M64 74Q69 76 74 74C73 82 65 82 64 74Z"

@@ -32,11 +32,13 @@ export default function PipCursor() {
     let positionX = 0,
       positionY = 0;
     let frame = 0;
+    let nap = 0;
     let tap: Animation | undefined;
 
     function hide() {
       cancelAnimationFrame(frame);
       frame = 0;
+      clearTimeout(nap);
       active = false;
       root.classList.remove("pip-mouse");
     }
@@ -65,6 +67,16 @@ export default function PipCursor() {
         if (active || frame) hide();
         return;
       }
+      clearTimeout(nap);
+      pip.classList.remove("sleeping");
+      const project =
+        event.target instanceof Element &&
+        event.target.closest(".file-tabs button,.project-file,.pc-project,.case-model");
+      pip.classList.toggle("delighted", Boolean(project));
+      nap = window.setTimeout(() => {
+        pip.classList.remove("delighted");
+        pip.classList.add("sleeping");
+      }, 5200);
       positionX = event.clientX;
       positionY = event.clientY;
       if (!frame) frame = requestAnimationFrame(paint);

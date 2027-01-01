@@ -4,6 +4,7 @@ import { profile } from "@/portfolio";
 import { Button } from "./ui/button";
 
 export default function CTASection() {
+  const [flight, setFlight] = useState(0);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState("");
   const email = useRef<HTMLAnchorElement>(null);
@@ -45,11 +46,22 @@ export default function CTASection() {
           <a
             className="action primary"
             aria-label="Open email app to email Priyanshu"
+            onClick={() => setFlight((n) => n + 1)}
             href={"mailto:" + profile.email + "?subject=Hello%20Priyanshu&body=" + encodeURIComponent(draft)}
           >
             Open email app <ArrowUpRight />
           </a>
         </div>
+        {flight > 0 && (
+          <div key={flight} className="paper-flight" aria-hidden="true">
+            <svg viewBox="0 0 110 76">
+              <path d="M4 15L106 2L49 45Z" fill="#fff9d9" />
+              <path d="M49 45L106 2L38 69Z" fill="#9a986c" />
+              <path d="M38 69L106 2L83 73L60 55Z" fill="#e9ddb0" />
+              <path d="M49 45L106 2L60 55L83 73Z" fill="#fffceb" />
+            </svg>
+          </div>
+        )}
         <div className="addressee">
           <div className="postage" aria-hidden="true">
             <span>

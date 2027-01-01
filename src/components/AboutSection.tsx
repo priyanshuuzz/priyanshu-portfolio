@@ -1,5 +1,6 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { profile } from "@/portfolio";
+import MemoryWall from "./MemoryWall";
 import AchievementsSection from "./AchievementsSection";
 
 export default function AboutSection() {
@@ -38,6 +39,7 @@ export default function AboutSection() {
           <AchievementsSection />
         </div>
       </div>
+      <MemoryWall />
     </section>
   );
 }

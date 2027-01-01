@@ -10,6 +10,7 @@ import "./desk.css";
 import "./book.css";
 import "./studio.css";
 import "./assistant.css";
+import "./experience.css";
 import App from "./App";
 
 const root = document.getElementById("root")!;

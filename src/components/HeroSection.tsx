@@ -4,11 +4,18 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { profile } from "@/portfolio";
 import SocialLinks from "./SocialLinks";
 import PassportBook from "./PassportBook";
+import { Computer, DeskTools } from "./DeskTools";
+import { collect, useCollection } from "@/collection";
+import { useGarden } from "@/garden";
 import WordBlitz from "./WordBlitz";
 
 export default function HeroSection() {
-  const [open, setOpen] = useState<"passport" | "game" | null>(null);
-  const fromBook = useRef(false);
+  const [open, setOpen] = useState<"passport" | "game" | "computer" | null>(null);
+  const items = useCollection();
+  const vine = useGarden();
+  const computer = useRef<HTMLButtonElement>(null);
+  const desktop = open === "computer";
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const game = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -52,6 +59,7 @@ export default function HeroSection() {
               Résumé <ArrowUpRight />
             </a>
           </div>
+          <DeskTools />
         </div>
         <div className="scene">
           <div className="mat" aria-hidden="true">
@@ -74,7 +82,7 @@ export default function HeroSection() {
             className="closed-book"
             ref={opener}
             onClick={() => {
-              fromBook.current = true;
+              returnFocus.current = opener.current;
               setOpen("passport");
             }}
             aria-label="Open me! Priyanshu's portfolio passport"
@@ -91,18 +99,32 @@ export default function HeroSection() {
               </svg>
             </span>
           </button>
-          <button
-            className="machine"
-            ref={game}
-            aria-label="WordBlitz ▶ Play solo demo"
-            aria-haspopup="dialog"
-            onClick={() => {
-              fromBook.current = false;
-              setOpen("game");
-            }}
-          >
-            <img src="/computer.svg" alt="" width="200" height="237" />
-          </button>
+          <div className="computer-prop">
+            <button
+              ref={computer}
+              className="os-launch"
+              aria-label="Open desk computer"
+              aria-haspopup="dialog"
+              onClick={() => {
+                returnFocus.current = computer.current;
+                setOpen("computer");
+              }}
+            >
+              <img src="/computer.svg" alt="" width="200" height="237" />
+            </button>
+            <button
+              className="machine"
+              ref={game}
+              aria-label="WordBlitz ▶ Play solo demo"
+              aria-haspopup="dialog"
+              onClick={() => {
+                returnFocus.current = game.current;
+                setOpen("game");
+              }}
+            >
+              <span>WordBlitz</span>
+            </button>
+          </div>
         </div>
         <div className="hero-meta">
           <SocialLinks />
@@ -116,33 +138,56 @@ export default function HeroSection() {
       <div className="desk-horizon" aria-hidden="true" />
       <picture>
         <source media="(max-width: 760px)" srcSet="/vine-mobile.webp" />
-        <img className="vine" src="/vine.webp" alt="" width="580" height="580" />
+        <img ref={vine} className="vine" src="/vine.webp" alt="" width="580" height="580" />
       </picture>
+      <button
+        className="firefly"
+        aria-label="Catch the firefly"
+        aria-pressed={items.includes("firefly")}
+        onClick={() => collect("firefly")}
+      >
+        <i />
+        <span>Firefly collected!</span>
+      </button>
       <Dialog.Root open={open !== null} onOpenChange={(value) => !value && setOpen(null)}>
         <Dialog.Portal>
-          <Dialog.Overlay className={playing ? "desk-overlay" : "desk-overlay studio"} data-lenis-prevent="">
+          <Dialog.Overlay
+            className={playing || desktop ? "desk-overlay" : "desk-overlay studio"}
+            data-lenis-prevent=""
+          >
             <Dialog.Content
-              className={"desk-dialog" + (playing ? " arcade" : "")}
+              className={"desk-dialog" + (playing ? " arcade" : desktop ? " computer-dialog" : "")}
               onCloseAutoFocus={(e) => {
                 e.preventDefault();
-                (fromBook.current ? opener : game).current?.focus({ preventScroll: true });
+                returnFocus.current?.focus({ preventScroll: true });
               }}
             >
               <Dialog.Title className="sr-only">
-                {playing ? "WordBlitz mini game" : "Priyanshu's portfolio passport"}
+                {desktop ? "Desk OS" : playing ? "WordBlitz mini game" : "Priyanshu's portfolio passport"}
               </Dialog.Title>
               <Dialog.Description className="sr-only">
-                {playing ? "Connect words by matching letters." : "Browse my profile, work and skills."}
+                {desktop
+                  ? "Explore the projects, collection and game."
+                  : playing
+                    ? "Connect words by matching letters."
+                    : "Browse my profile, work and skills."}
               </Dialog.Description>
               <Dialog.Close
                 className="desk-close"
-                aria-label={playing ? "Close WordBlitz" : "Close passport"}
+                aria-label={desktop ? "Close computer" : playing ? "Close WordBlitz" : "Close passport"}
                 ref={close}
               >
                 <X />
               </Dialog.Close>
-              {playing ? (
-                <WordBlitz />
+              {desktop ? (
+                <Computer play={() => setOpen("game")} />
+              ) : playing ? (
+                <>
+                  <WordBlitz />
+                  <button className="game-home" onClick={() => setOpen("computer")}>
+                    Back to Desk OS
+                  </button>
+                </>
               ) : (
                 <PassportBook
                   onPlay={() => {
