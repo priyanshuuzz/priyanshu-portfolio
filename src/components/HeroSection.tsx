@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, MapPin, Plane, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { profile } from "@/portfolio";
@@ -13,6 +13,13 @@ export default function HeroSection() {
   const game = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const playing = open === "game";
+
+  useEffect(() => {
+    const target = location.hash === "#passport" ? opener : location.hash === "#play-wordblitz" ? game : null;
+    if (!target) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    target.current?.click();
+  }, []);
 
   return (
     <section className="desk" id="home" aria-label="Introduction">

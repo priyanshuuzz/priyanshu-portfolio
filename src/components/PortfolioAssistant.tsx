@@ -1,24 +1,68 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, ArrowUp, Mic, LoaderCircle, Square, Volume2, VolumeX, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  ArrowUpRight,
+  ArrowUp,
+  ArrowLeft,
+  ArrowRight,
+  LoaderCircle,
+  Square,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { type Language, type Reply, respond } from "@/assistant";
+import { projects, projectPath } from "@/portfolio";
+import { type Language, type Reply, respond, introduction, tour } from "@/assistant";
+
+import FairyTrigger from "./FairyTrigger";
+import Pip from "./Pip";
+import "./pip.css";
 
 type Phase = "idle" | "loading" | "permission" | "listening" | "thinking";
 const examples = {
-  en: ["Show projects", "What is WordBlitz?", "Open résumé", "What is Synapse?"],
-  hi: ["प्रोजेक्ट दिखाओ", "WordBlitz क्या है?", "रिज़्यूमे खोलो", "Synapse क्या है?"],
+  en: ["Give me a tour", "Open passport", "Play WordBlitz", "Open résumé"],
+  hi: ["टूर दिखाओ", "पासपोर्ट खोलो", "गेम खेलो", "रिज़्यूमे खोलो"],
 };
 
 export default function PortfolioAssistant() {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
+  const [speak, setSpeak] = useState(true);
+  const [startTour, setStartTour] = useState(false);
+  useEffect(() => {
+    try {
+      setLanguage(sessionStorage.getItem("pip-lang") === "hi" ? "hi" : "en");
+      setSpeak(sessionStorage.getItem("pip-speak") !== "off");
+    } catch {
+      /* Storage is optional. */
+    }
+    if (location.pathname !== "/" || location.hash !== "#tour") return;
+    history.replaceState(null, "", location.pathname + location.search);
+    setStartTour(true);
+    setOpen(true);
+  }, []);
+  function remember(lang: Language, sound: boolean) {
+    setLanguage(lang);
+    setSpeak(sound);
+    try {
+      sessionStorage.setItem("pip-lang", lang);
+      sessionStorage.setItem("pip-speak", sound ? "on" : "off");
+    } catch {
+      /* Keep preferences in memory when storage is disabled. */
+    }
+  }
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="ask-trigger" title="Ask about my work" aria-label="Open voice assistant">
-        <Mic />
-      </Dialog.Trigger>
+    <Dialog.Root
+      modal={false}
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        if (!value) setStartTour(false);
+      }}
+    >
+      <FairyTrigger open={open} />
       <Dialog.Portal>
-        <Dialog.Overlay className="ask-shade" />
         <Dialog.Content
           className="ask-panel"
           data-lenis-prevent=""
@@ -30,8 +74,14 @@ export default function PortfolioAssistant() {
           <Conversation
             key={language}
             lang={language}
-            onLanguage={setLanguage}
-            close={() => setOpen(false)}
+            onLanguage={(lang) => remember(lang, speak)}
+            speak={speak}
+            setSpeak={(sound) => remember(language, sound)}
+            startTour={startTour}
+            close={() => {
+              setOpen(false);
+              setStartTour(false);
+            }}
           />
         </Dialog.Content>
       </Dialog.Portal>
@@ -43,7 +93,13 @@ function Conversation({
   lang,
   onLanguage,
   close,
+  speak,
+  setSpeak,
+  startTour,
 }: {
+  speak: boolean;
+  setSpeak: (value: boolean) => void;
+  startTour: boolean;
   lang: Language;
   onLanguage: (value: Language) => void;
   close: () => void;
@@ -54,7 +110,8 @@ function Conversation({
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState<Reply>();
   const [error, setError] = useState("");
-  const [speak, setSpeak] = useState(true);
+  const [step, setStep] = useState<number | null>(startTour ? 0 : null);
+  const stop = step === null ? null : tour[step];
   const [ready, setReady] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const alive = useRef(true);
@@ -64,7 +121,7 @@ function Conversation({
   const stream = useRef<MediaStream>();
   const utterance = useRef<SpeechSynthesisUtterance>();
   const request = useRef(0);
-  const voiceEnabled = useRef(true);
+  const voiceEnabled = useRef(speak);
 
   function stopMic() {
     window.clearTimeout(timer.current);
@@ -72,60 +129,100 @@ function Conversation({
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = undefined;
   }
-  function quiet() {
+  const quiet = useCallback(() => {
     if (utterance.current) {
       utterance.current.onend = null;
       utterance.current.onerror = null;
       window.speechSynthesis?.cancel();
       utterance.current = undefined;
     }
-  }
+  }, []);
+  const say = useCallback(
+    (answer: string) => {
+      quiet();
+      const synth = window.speechSynthesis;
+      if (!synth) {
+        setError(hi ? "इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।" : "Speech is unavailable in this browser.");
+        return;
+      }
+      const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
+      const voice =
+        voices.find((v) => /Zira|Sonia|Swara|Heera|Samantha|Veena|Google UK English Female/i.test(v.name)) ??
+        voices.find((v) => v.localService) ??
+        voices[0];
+      if (!voice && synth.getVoices().length) {
+        setError(
+          hi ? "इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है।" : "An English voice is unavailable on this device.",
+        );
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(answer);
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang ?? (hi ? "hi-IN" : "en-IN");
+      u.onend = () => setSpeaking(false);
+      u.onerror = () => {
+        setSpeaking(false);
+        setError(hi ? "आवाज़ नहीं चल सकी।" : "Audio unavailable. Read the answer above.");
+      };
+      utterance.current = u;
+      setSpeaking(true);
+      synth.speak(u);
+    },
+    [hi, lang, quiet],
+  );
   useEffect(() => {
     alive.current = true;
     window.speechSynthesis?.getVoices();
+    const welcome = window.setTimeout(() => {
+      if (voiceEnabled.current && !request.current)
+        say(startTour ? (hi ? tour[0].hindi : tour[0].text) : introduction(lang));
+    }, 80);
     return () => {
+      window.clearTimeout(welcome);
       alive.current = false;
       stopMic();
       worker.current?.terminate();
       quiet();
     };
-  }, []);
-  function say(answer: string) {
+  }, [hi, lang, quiet, say, startTour]);
+  function visit(index: number) {
+    if (location.pathname !== "/") {
+      location.assign("/#tour");
+      return;
+    }
+    const item = tour[index];
+    request.current++;
+    setStep(index);
+    setError("");
+    setReply(undefined);
     quiet();
-    const synth = window.speechSynthesis;
-    if (!synth) {
-      setError(hi ? "इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।" : "Speech is unavailable in this browser.");
-      return;
-    }
-    const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
-    const voice = voices.find((v) => v.localService) ?? voices[0];
-    if (!voice && synth.getVoices().length) {
-      setError(
-        hi ? "इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है।" : "An English voice is unavailable on this device.",
-      );
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(answer);
-    if (voice) u.voice = voice;
-    u.lang = voice?.lang ?? (hi ? "hi-IN" : "en-IN");
-    u.onend = () => setSpeaking(false);
-    u.onerror = () => {
-      setSpeaking(false);
-      setError(hi ? "आवाज़ नहीं चल सकी।" : "Audio unavailable. Read the answer above.");
-    };
-    utterance.current = u;
-    setSpeaking(true);
-    synth.speak(u);
+    setSpeaking(false);
+    document.getElementById(item.id)?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+    if (voiceEnabled.current) say(hi ? item.hindi : item.text);
   }
   function ask(value: string) {
     const q = value.trim();
     if (!q) return;
+    request.current++;
     quiet();
     setSpeaking(false);
     setError("");
     setQuestion(q);
     setDraft("");
-    const result = respond(q, lang);
+    const project = projects.find((p) => projectPath(p) === location.pathname);
+    const context = project && /this project|इस प्रोजेक्ट/i.test(q) ? q + " " + project.title : q;
+    const result = respond(context, lang);
+    if (result.action === "tour") return visit(0);
+    if (result.action) {
+      const passport = result.action === "passport";
+      const button = document.querySelector<HTMLButtonElement>(passport ? ".closed-book" : ".machine");
+      close();
+      if (!button) location.assign(passport ? "/#passport" : "/#play-wordblitz");
+      else requestAnimationFrame(() => button.click());
+      return;
+    }
     setReply(result);
     if (result.go && result.href) {
       close();
@@ -274,10 +371,12 @@ function Conversation({
   };
   const busy = phase !== "idle";
   return (
-    <div lang={hi ? "hi" : "en"}>
+    <div lang={lang} data-stop={stop?.id} className={stop ? "pip-tour" : "pip-chat"}>
       <div className="ask-top">
-        <img src="/mascot.webp" alt="" width="42" height="42" />
-        <Dialog.Title>{hi ? "पोर्टफोलियो से पूछें" : "Ask my portfolio"}</Dialog.Title>
+        <span className="pip-actor" key={reply?.gesture ?? stop?.id ?? phase} data-gesture={reply?.gesture}>
+          <Pip mood={speaking ? "speaking" : phase} />
+        </span>
+        <Dialog.Title>{stop ? (hi ? stop.hi : stop.en) : hi ? "मैं पिप हूँ!" : "Hi, I’m Pip!"}</Dialog.Title>
         <button
           className="ask-icon"
           aria-label="Spoken answers"
@@ -295,89 +394,133 @@ function Conversation({
           <X />
         </Dialog.Close>
       </div>
-      <Dialog.Description className="ask-desc">
-        {hi
-          ? "मेरे प्रोजेक्ट के बारे में पूछें या किसी पेज का नाम बोलें।"
-          : "Ask about a project or tell me where to take you."}
+      <Dialog.Description className="ask-desc" aria-live="polite">
+        {stop
+          ? hi
+            ? stop.hindi
+            : stop.text
+          : hi
+            ? "प्रियांशु ओझा फरीदाबाद में कंप्यूटर साइंस के छात्र हैं। उनके वेब ऐप और मशीन लर्निंग प्रोजेक्ट के बारे में पूछें।"
+            : "Priyanshu Ojha studies computer science in Faridabad. Ask me about his apps and machine learning projects."}
       </Dialog.Description>
-      <div className="ask-lang" role="group" aria-label="Recognition language">
-        <button aria-pressed={!hi} onClick={() => onLanguage("en")}>
-          English
-        </button>
-        <button aria-pressed={hi} onClick={() => onLanguage("hi")}>
-          हिन्दी
-        </button>
-      </div>
-      <button className={"ask-mic " + phase} disabled={busy && phase !== "listening"} onClick={listen}>
-        <span>
-          {phase === "idle" ? (
-            <Mic />
-          ) : phase === "listening" ? (
-            <Square fill="currentColor" />
-          ) : (
-            <LoaderCircle className="animate-spin" />
-          )}
-        </span>
-        <b aria-live="polite">{labels[phase]}</b>
-      </button>
-      {busy && phase !== "listening" && (
-        <button className="ask-abort" onClick={() => fail("")}>
-          {hi ? "रद्द करें" : "Cancel"}
-        </button>
-      )}
-      <div aria-live="polite">
-        {reply && (
-          <div className="ask-answer">
-            <small>{question}</small>
-            <p>{reply.text}</p>
-            <div>
-              {reply.href && (
-                <a href={reply.href} onClick={close}>
-                  {reply.label}
-                  <ArrowUpRight />
-                </a>
-              )}
-              <button
-                onClick={() => {
-                  if (speaking) {
-                    quiet();
-                    setSpeaking(false);
-                  } else say(reply.text);
-                }}
-              >
-                {speaking ? (hi ? "रोकें" : "Stop audio") : hi ? "सुनें" : "Read aloud"}
-              </button>
-            </div>
-          </div>
-        )}
-        {error && <p className="ask-error">{error}</p>}
-      </div>
-      {!busy && (
-        <div className="ask-prompts">
-          {examples[lang].map((q) => (
-            <button key={q} onClick={() => ask(q)}>
-              {q}
+      {stop && step !== null ? (
+        <>
+          {error && <p className="ask-error">{error}</p>}
+          <div className="pip-controls">
+            <button aria-label="Previous stop" disabled={!step} onClick={() => visit(step - 1)}>
+              <ArrowLeft />
             </button>
-          ))}
-        </div>
+            <span>
+              {step + 1} / {tour.length}
+            </span>
+            <button
+              aria-label={speaking ? "Stop audio" : "Replay narration"}
+              onClick={() => {
+                if (speaking) {
+                  quiet();
+                  setSpeaking(false);
+                } else say(hi ? stop.hindi : stop.text);
+              }}
+            >
+              {speaking ? <Square /> : <RotateCcw />}
+            </button>
+            <button onClick={() => (step + 1 < tour.length ? visit(step + 1) : close())}>
+              {step + 1 < tour.length ? (hi ? "आगे" : "Next") : hi ? "समाप्त" : "Finish"} <ArrowRight />
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="ask-lang" role="group" aria-label="Recognition language">
+            <button aria-pressed={!hi} onClick={() => onLanguage("en")}>
+              English
+            </button>
+            <button aria-pressed={hi} onClick={() => onLanguage("hi")}>
+              हिन्दी
+            </button>
+          </div>
+          <button className={"ask-mic " + phase} disabled={busy && phase !== "listening"} onClick={listen}>
+            <span>
+              {phase === "listening" ? (
+                <Square fill="currentColor" />
+              ) : busy ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                <i className="pip-wave" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </i>
+              )}
+            </span>
+            <b aria-live="polite">{labels[phase]}</b>
+          </button>
+          {busy && phase !== "listening" && (
+            <button className="ask-abort" onClick={() => fail("")}>
+              {hi ? "रद्द करें" : "Cancel"}
+            </button>
+          )}
+          <div aria-live="polite">
+            {reply && (
+              <div className="ask-answer">
+                <small>{question}</small>
+                <p>{reply.text}</p>
+                <div>
+                  {reply.href && (
+                    <a href={reply.href} onClick={close}>
+                      {reply.label}
+                      <ArrowUpRight />
+                    </a>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (speaking) {
+                        quiet();
+                        setSpeaking(false);
+                      } else say(reply.text);
+                    }}
+                  >
+                    {speaking ? (hi ? "रोकें" : "Stop audio") : hi ? "सुनें" : "Read aloud"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {error && <p className="ask-error">{error}</p>}
+          </div>
+          {!busy && (
+            <div className="ask-prompts">
+              {examples[lang].map((q) => (
+                <button key={q} onClick={() => ask(q)}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
+          <form className="ask-form" onSubmit={submit}>
+            <input
+              value={draft}
+              maxLength={180}
+              disabled={busy}
+              onChange={(e) => setDraft(e.target.value)}
+              aria-label="Ask a question"
+              placeholder={hi ? "अपना सवाल लिखें…" : "Or type a question…"}
+            />
+            <button disabled={!draft.trim() || busy} aria-label="Submit question">
+              <ArrowUp />
+            </button>
+          </form>
+          <p className="ask-note">
+            {hi ? "ऑडियो इसी डिवाइस पर रहता है।" : "Audio stays on this device."}{" "}
+            {ready
+              ? "TinyASR"
+              : hi
+                ? "पहली बार लगभग 33 MiB डाउनलोड।"
+                : "First mic use downloads about 35 MiB."}
+          </p>
+        </>
       )}
-      <form className="ask-form" onSubmit={submit}>
-        <input
-          value={draft}
-          maxLength={180}
-          disabled={busy}
-          onChange={(e) => setDraft(e.target.value)}
-          aria-label="Ask a question"
-          placeholder={hi ? "अपना सवाल लिखें…" : "Or type a question…"}
-        />
-        <button disabled={!draft.trim() || busy} aria-label="Submit question">
-          <ArrowUp />
-        </button>
-      </form>
-      <p className="ask-note">
-        {hi ? "ऑडियो इसी डिवाइस पर रहता है।" : "Audio stays on this device."}{" "}
-        {ready ? "TinyASR" : hi ? "पहली बार लगभग 33 MiB डाउनलोड।" : "First mic use downloads about 35 MiB."}
-      </p>
     </div>
   );
 }

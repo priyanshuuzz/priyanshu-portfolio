@@ -1,16 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { respond } from "../assistant";
+import { respond, tour } from "../assistant";
 import { projects, projectPath } from "../portfolio";
 
 describe("portfolio assistant", () => {
+  it.each([
+    ["Give me a tour", "tour"],
+    ["टूर दिखाओ", "tour"],
+    ["Open passport", "passport"],
+    ["पासपोर्ट खोलो", "passport"],
+    ["Play WordBlitz", "game"],
+    ["गेम खेलो", "game"],
+  ])("Pip performs %s", (request, action) => {
+    expect(respond(request, "en").action).toBe(action);
+    expect(respond(request, "hi").action).toBe(action);
+  });
+
+  it("introduces Priyanshu, explains WordBlitz and performs gestures", () => {
+    expect(respond("Introduce Priyanshu", "en").text).toContain("Priyanshu Ojha");
+    expect(respond("परिचय", "hi").text).toContain("प्रियांशु");
+    expect(respond("What is WordBlitz?", "en").action).toBeUndefined();
+    expect(respond("Dance", "en").gesture).toBe("dance");
+    expect(respond("हाथ हिलाओ", "hi").gesture).toBe("wave");
+    expect(tour.map((s) => s.id)).toEqual(["home", "projects", "about", "expertise", "contact"]);
+  });
+
   it.each(projects)("answers about $title and only navigates on request", (project) => {
     const href = projectPath(project);
     expect(respond("What is " + project.title + "?", "en")).toMatchObject({
-      href, go: false, text: project.summary,
+      href,
+      go: false,
+      text: project.summary,
     });
     expect(respond("Open " + project.title, "en")).toMatchObject({ href, go: true });
-    expect(respond("What tech stack does " + project.title + " use?", "en").text)
-      .toContain(project.stack.join(", "));
+    expect(respond("What tech stack does " + project.title + " use?", "en").text).toContain(
+      project.stack.join(", "),
+    );
   });
 
   it.each([
