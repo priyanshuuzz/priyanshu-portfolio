@@ -14,21 +14,37 @@ function put(bytes: Uint8Array) {
   memory().set(bytes, p);
   return p;
 }
-async function get(name: string) {
-  const res = await fetch("/voice/" + name);
+// The pinned TinyASR release is also the browser cache key. Bump it with the files.
+async function get(name: string, report: (bytes: number) => void) {
+  const res = await fetch("/voice/" + name + "?v=388ffb2", { cache: "force-cache" });
   if (!res.ok || !res.body) throw Error("Download failed");
-  if (!name.endsWith(".gz")) return new Uint8Array(await res.arrayBuffer());
-  const data = new Uint8Array(await res.arrayBuffer());
+  const body = res.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        report(chunk.byteLength);
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+  const data = new Uint8Array(await new Response(body).arrayBuffer());
   if (data[0] !== 31 || data[1] !== 139) return data;
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 async function load(lang: string) {
   language = lang;
+  const total = 885977 + 1936861 + (lang === "hi" ? 31845599 : 33400935);
+  let bytes = 0,
+    last = 0;
+  const report = (count: number) => {
+    bytes += count;
+    const progress = Math.min(99, Math.floor((bytes * 100) / total));
+    if (progress > last) scope.postMessage({ progress: (last = progress) });
+  };
   const [wasm, vad, asr] = await Promise.all([
-    get("tinyasr.wasm"),
-    get("silero_vad.onnx.gz"),
-    get(lang === "hi" ? "hi-mr-ur.tzf.gz" : "en-ru-uk.tzf.gz"),
+    get("tinyasr.wasm", report),
+    get("silero_vad.onnx.gz", report),
+    get(lang === "hi" ? "hi-mr-ur.tzf.gz" : "en-ru-uk.tzf.gz", report),
   ]);
   const engine = await WebAssembly.instantiate(wasm, { env: { now: () => performance.now() / 1000 } });
   x = engine.instance.exports as unknown as Engine;
@@ -70,12 +86,20 @@ function recognize(audio: Float32Array) {
     x.tinyasr_file_free(f);
   }
 }
+let loading: Promise<boolean> | undefined;
 scope.onmessage = async ({ data }) => {
   try {
     if (data.lang) {
-      await load(data.lang);
+      loading = load(data.lang).then(
+        () => true,
+        () => false,
+      );
+      if (!(await loading)) throw Error("Model failed");
       scope.postMessage({ ready: true });
-    } else scope.postMessage({ text: recognize(data.audio) });
+    } else if (await loading) {
+      // Capture starts immediately, even if the first model download is still running.
+      scope.postMessage({ text: recognize(data.audio) });
+    }
   } catch {
     scope.postMessage({ error: true });
   }

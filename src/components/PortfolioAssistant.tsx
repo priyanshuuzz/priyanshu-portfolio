@@ -19,7 +19,23 @@ import FairyTrigger from "./FairyTrigger";
 import Pip from "./Pip";
 import "./pip.css";
 
-type Phase = "idle" | "loading" | "permission" | "listening" | "thinking";
+type Phase = "idle" | "permission" | "listening" | "thinking";
+function supportsVoice() {
+  return !!(
+    navigator.mediaDevices?.getUserMedia &&
+    window.MediaRecorder &&
+    window.Worker &&
+    window.DecompressionStream &&
+    window.TransformStream &&
+    window.OfflineAudioContext
+  );
+}
+function allowWarmup() {
+  const net = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; type?: string } }
+  ).connection;
+  return !net?.saveData && net?.type !== "cellular" && !/2g|3g/.test(net?.effectiveType ?? "");
+}
 const examples = {
   en: ["Give me a tour", "Open passport", "Play WordBlitz", "Open résumé"],
   hi: ["टूर दिखाओ", "पासपोर्ट खोलो", "गेम खेलो", "रिज़्यूमे खोलो"],
@@ -112,7 +128,31 @@ function Conversation({
   const [error, setError] = useState("");
   const [step, setStep] = useState<number | null>(startTour ? 0 : null);
   const stop = step === null ? null : tour[step];
-  const [ready, setReady] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const ready = progress === 100;
+  const prepare = useCallback(() => {
+    if (worker.current) return worker.current;
+    const w = new Worker(new URL("../recognizer.worker.ts", import.meta.url), { type: "module" });
+    worker.current = w;
+    setProgress(0);
+    w.onmessage = ({ data }) => {
+      if (!alive.current || worker.current !== w) return;
+      if (data.error) {
+        w.terminate();
+        worker.current = undefined;
+        setProgress(null);
+      } else if (data.ready) setProgress(100);
+      else if (typeof data.progress === "number") setProgress(data.progress);
+    };
+    w.onerror = () => {
+      if (worker.current !== w) return;
+      w.terminate();
+      worker.current = undefined;
+      setProgress(null);
+    };
+    w.postMessage({ lang });
+    return w;
+  }, [lang]);
   const [speaking, setSpeaking] = useState(false);
   const alive = useRef(true);
   const worker = useRef<Worker>();
@@ -172,19 +212,26 @@ function Conversation({
   );
   useEffect(() => {
     alive.current = true;
-    window.speechSynthesis?.getVoices();
-    const welcome = window.setTimeout(() => {
-      if (voiceEnabled.current && !request.current)
-        say(startTour ? (hi ? tour[0].hindi : tour[0].text) : introduction(lang));
-    }, 80);
+    if (voiceEnabled.current) say(startTour ? (hi ? tour[0].hindi : tour[0].text) : introduction(lang));
+    // Only prepare recognition after Pip opens. Never request a microphone here.
+    const warmup = window.setTimeout(() => {
+      if (!startTour && !request.current && supportsVoice() && allowWarmup()) {
+        try {
+          prepare();
+        } catch {
+          setProgress(null);
+        }
+      }
+    }, 600);
     return () => {
-      window.clearTimeout(welcome);
+      window.clearTimeout(warmup);
       alive.current = false;
       stopMic();
       worker.current?.terminate();
+      worker.current = undefined;
       quiet();
     };
-  }, [hi, lang, quiet, say, startTour]);
+  }, [hi, lang, quiet, say, startTour, prepare]);
   function visit(index: number) {
     if (location.pathname !== "/") {
       location.assign("/#tour");
@@ -244,7 +291,7 @@ function Conversation({
     stopMic();
     worker.current?.terminate();
     worker.current = undefined;
-    setReady(false);
+    setProgress(null);
     setPhase("idle");
     setError(msg);
   }
@@ -262,12 +309,7 @@ function Conversation({
     setError("");
     setReply(undefined);
     setQuestion("");
-    if (
-      !navigator.mediaDevices?.getUserMedia ||
-      !window.MediaRecorder ||
-      !window.Worker ||
-      !window.DecompressionStream
-    ) {
+    if (!supportsVoice()) {
       setError(
         hi
           ? "माइक के लिए HTTPS और नया ब्राउज़र चाहिए।"
@@ -328,14 +370,20 @@ function Conversation({
       }
     }
     try {
-      const w =
-        worker.current ?? new Worker(new URL("../recognizer.worker.ts", import.meta.url), { type: "module" });
-      worker.current = w;
+      const w = prepare();
       w.onerror = () => {
         if (current()) fail(problem);
       };
       w.onmessage = ({ data }) => {
-        if (!current()) return;
+        if (worker.current !== w || !alive.current) return;
+        if (typeof data.progress === "number") {
+          setProgress(data.progress);
+          return;
+        }
+        if (data.ready) {
+          setProgress(100);
+          return;
+        }
         if (data.error) {
           fail(
             hi
@@ -344,30 +392,27 @@ function Conversation({
           );
           return;
         }
-        if (data.ready) {
-          setReady(true);
-          void record();
-          return;
-        }
+        if (!current()) return;
         setPhase("idle");
         if (data.text) ask(data.text);
         else setError(hi ? "सुनाई नहीं दिया। फिर से बोलें।" : "No speech detected. Try again.");
       };
-      if (ready) await record();
-      else {
-        setPhase("loading");
-        w.postMessage({ lang });
-      }
+      await record();
     } catch {
       fail(problem);
     }
   }
   const labels = {
     idle: hi ? "बोलने के लिए दबाएँ" : "Tap to speak",
-    loading: hi ? "स्पीच मॉडल लोड हो रहा है…" : "Loading the speech model…",
     permission: hi ? "माइक की अनुमति दें" : "Waiting for microphone access",
-    listening: hi ? "सुन रहा हूँ। रोकने के लिए दबाएँ।" : "Listening… tap to finish",
-    thinking: hi ? "समझ रहा हूँ…" : "Recognizing speech…",
+    listening: hi ? "सुन रही हूँ। रोकने के लिए दबाएँ।" : "Listening… tap to finish",
+    thinking: ready
+      ? hi
+        ? "समझ रही हूँ…"
+        : "Recognizing speech…"
+      : hi
+        ? "सवाल मिल गया है…"
+        : "Got your audio…",
   };
   const busy = phase !== "idle";
   return (
@@ -457,6 +502,14 @@ function Conversation({
             </span>
             <b aria-live="polite">{labels[phase]}</b>
           </button>
+          {progress !== null && !ready && (
+            <div className="pip-progress">
+              <progress max={100} value={progress} aria-label={hi ? "स्पीच मॉडल" : "Speech model"} />
+              <span>
+                {hi ? "आवाज़ की तैयारी" : "Preparing voice input"} · {progress}%
+              </span>
+            </div>
+          )}
           {busy && phase !== "listening" && (
             <button className="ask-abort" onClick={() => fail("")}>
               {hi ? "रद्द करें" : "Cancel"}
@@ -513,11 +566,7 @@ function Conversation({
           </form>
           <p className="ask-note">
             {hi ? "ऑडियो इसी डिवाइस पर रहता है।" : "Audio stays on this device."}{" "}
-            {ready
-              ? "TinyASR"
-              : hi
-                ? "पहली बार लगभग 33 MiB डाउनलोड।"
-                : "First mic use downloads about 35 MiB."}
+            {ready ? "TinyASR" : hi ? "पहली बार लगभग 33 MiB डाउनलोड।" : "First voice download ≈ 35 MiB."}
           </p>
         </>
       )}

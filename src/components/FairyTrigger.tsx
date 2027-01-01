@@ -11,6 +11,7 @@ export default function FairyTrigger({ open }: { open: boolean }) {
     const slot = dock.current!;
     const name = document.querySelector(".desk-title em");
     const desk = document.querySelector(".scene");
+    const book = document.querySelector(".closed-book");
     const sections = Array.from(document.querySelectorAll("main section[id]"));
     let frame = 0;
     let rest = 0;
@@ -25,24 +26,26 @@ export default function FairyTrigger({ open }: { open: boolean }) {
       const anchor = slot.getBoundingClientRect();
       let x = anchor.left + anchor.width / 2,
         y = anchor.top + anchor.height / 2;
-      let size = mobile ? 49 : 56;
+      let size = mobile ? 52 : 64;
       let place = "dock";
       const current = sections.filter((s) => s.getBoundingClientRect().top <= h * 0.45).pop();
       // Perch in the space beside the signature or above the passport on phones.
-      if (name && desk && scrollY < 100) {
+      if (name && desk && book && scrollY < 100) {
         const box = (mobile ? desk : name).getBoundingClientRect();
-        const center = mobile ? box.top + Math.min(box.width * 0.121, 62) : box.top + box.height * 0.46;
+        const center = mobile ? box.top + Math.min(box.width * 0.087, 52) : box.top + box.height * 0.52;
         if (center > 132 && center < h - 50) {
           place = "welcome";
-          size = mobile ? Math.min(82, w * 0.19) : Math.min(122, w * 0.091, box.height * 0.84);
-          x = mobile ? box.left + box.width * 0.821 : box.right + Math.min(144, w * 0.1);
+          const edge = book.getBoundingClientRect().left;
+          const room = edge - box.right;
+          size = mobile ? Math.min(108, w * 0.247) : Math.min(158, room * 0.51, box.height * 1.13);
+          x = mobile ? box.left + box.width * 0.812 : edge - size * 0.43;
           y = center;
         }
       } else if (w >= 1100 && h >= 520) {
         place = current?.id || "page";
         const left = place === "about" || place === "questions";
         const margin = document.querySelector(".frame")?.getBoundingClientRect().left || 0;
-        size = Math.min(94, margin * 0.95);
+        size = Math.min(115, margin * 0.98);
         x = left ? margin / 2 : w - margin / 2;
         y =
           h * (place === "projects" ? 0.44 : place === "expertise" ? 0.58 : place === "contact" ? 0.38 : 0.7);
@@ -99,7 +102,14 @@ export default function FairyTrigger({ open }: { open: boolean }) {
         data-hidden={open}
       >
         <Pip />
-        <span className="pip-invite">Talk to me!</span>
+        <span className="pip-invite">
+          <svg viewBox="0 0 168 86" fill="#fffef6" stroke="#6d643f" strokeWidth="1.8" aria-hidden="true">
+            <path d="M28 67C2 68-4 35 21 30C21 15 38 6 53 13C65 -2 94 0 105 14C120 5 141 15 141 30C162 35 160 64 138 66C132 80 111 81 101 74C88 85 66 84 55 75C44 80 32 77 28 67Z" />
+            <circle cx="150" cy="72" r="5.4" />
+            <circle cx="164" cy="76" r="2.7" />
+          </svg>
+          <span>Talk to me!</span>
+        </span>
       </Dialog.Trigger>
     </span>
   );

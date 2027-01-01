@@ -31,29 +31,24 @@
 .pip-invite {
   display: none;
   position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translate(-50%, -3%) rotate(-6deg);
-  background: #fffdf2;
-  border: 1.4px solid #857752;
-  padding: 3px 12px 5px;
-  box-shadow: 1px 3px 6px #6d4a201c;
-  border-radius: 52% 45% 46% 49% / 46% 54% 44% 53%;
+  top: 46%;
+  right: 103%;
+  width: clamp(88px, calc(var(--pip-size) * 0.89), 140px);
+  transform: translateY(-50%) rotate(-7deg);
   color: #315029;
-  font: 600 clamp(17px, 1.55vw, 23px)/1.15 var(--hand);
+  font: 600 clamp(15.5px, calc(var(--pip-size) * 0.151), 23px)/1 var(--hand);
   white-space: nowrap;
 }
-.pip-invite::before {
-  content: "";
+.pip-invite svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(1px 3px 3px #5b39151c);
+}
+.pip-invite span {
   position: absolute;
-  top: -5px;
-  background: #fffdf2;
-  left: 61%;
-  width: 10px;
-  height: 8px;
-  transform: rotate(48deg) skew(14deg);
-  border: solid #857752;
-  border-width: 1px 0 0 1px;
+  inset: 0 7% 0 0;
+  display: grid;
+  place-items: center;
 }
 [data-perch="welcome"] .pip-invite {
   display: block;
@@ -218,8 +213,8 @@
 }
 .ask-top .pip-actor {
   display: block;
-  width: 76px;
-  height: 78px;
+  width: 92px;
+  height: 94px;
   flex: none;
   margin: -6px 4px -2px -4px;
 }
@@ -335,17 +330,14 @@
   height: 25px;
 }
 @media (max-width: 760px) {
-  .pip-invite {
-    top: 22%;
-    left: -62%;
-    transform: translate(-50%, -30%) rotate(-7deg);
-    padding-inline: 8px;
+  .desk .scene {
+    margin-top: 30px;
   }
-  .pip-invite::before {
-    left: auto;
-    top: 44%;
-    right: -4px;
-    transform: rotate(135deg);
+  .pip-invite {
+    top: 30%;
+    right: 100%;
+    width: clamp(100px, 31vw, 141px);
+    font-size: clamp(17px, 5vw, 23px);
   }
 }
 @media (max-width: 414px) {
@@ -354,8 +346,8 @@
   }
   .ask-top .pip-actor {
     display: block;
-    width: 62px;
-    height: 64px;
+    width: 73px;
+    height: 75px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -365,4 +357,19 @@
   .ask-panel {
     animation: none;
   }
+}
+
+.pip-progress {
+  color: var(--green);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.83rem;
+  font-weight: 550;
+  margin: 8px auto;
+}
+.pip-progress progress {
+  width: min(220px, 90%);
+  height: 7px;
+  accent-color: var(--green);
 }
