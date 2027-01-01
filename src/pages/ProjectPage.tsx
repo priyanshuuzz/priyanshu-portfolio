@@ -1,4 +1,3 @@
-import WordBlitz from "@/components/WordBlitz";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { WeatherDemo, MemoryDemo } from "@/components/ProjectExamples";
 import { type Project, projectPath, projects, repo } from "@/portfolio";
@@ -34,7 +33,7 @@ export default function ProjectPage({ project }: { project: Project }) {
           {project.slug === "synapse" && <MemoryDemo />}
           {project.slug === "wordblitz" && (
             <div className="inline-game">
-              <WordBlitz />
+              <a href="/#play-wordblitz" className="action primary">Play in Pip World <ArrowUpRight /></a>
             </div>
           )}
           <a href={projectPath(next)} className="text-link">

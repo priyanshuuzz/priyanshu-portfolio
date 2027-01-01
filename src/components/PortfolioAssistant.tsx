@@ -264,7 +264,7 @@ function Conversation({
     if (result.action === "tour") return visit(0);
     if (result.action) {
       const passport = result.action === "passport";
-      const button = document.querySelector<HTMLButtonElement>(passport ? ".closed-book" : ".machine");
+      const button = passport ? document.querySelector<HTMLButtonElement>(".closed-book") : null;
       close();
       if (!button) location.assign(passport ? "/#passport" : "/#play-wordblitz");
       else requestAnimationFrame(() => button.click());

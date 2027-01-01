@@ -1,0 +1,83 @@
+import { it, expect, vi } from "vitest";
+import { handle, type Storage } from "../../server/world";
+
+function island() {
+  const db = new Map<string, { data: unknown; etag: string }>();
+  let version = 0;
+  const storage: Storage = {
+    async read(k) {
+      return structuredClone(db.get(k) ?? null);
+    },
+    async write(k, data, etag) {
+      if (db.get(k)?.etag !== etag) return false;
+      db.set(k, { data: structuredClone(data), etag: String(++version) });
+      return true;
+    },
+    async remove(k) {
+      db.delete(k);
+    },
+  };
+  return function browser() {
+    let cookie = "";
+    return async (
+      action: string,
+      value = "",
+      code = "",
+      password = "test-only-credential",
+    ) => {
+      const origin = "https://example.test";
+      const res = await handle(
+        new Request(origin + "/world", {
+          method: "POST",
+          headers: { origin, cookie, "content-type": "application/json" },
+          body: JSON.stringify({ action, value, code, password }),
+        }),
+        storage,
+        "test",
+      );
+      cookie = res.headers.get("set-cookie")?.split(";")[0] ?? cookie;
+      return { status: res.status, ...(await res.json()) };
+    };
+  };
+}
+it("rejects unsigned play, duplicate registration and incorrect passwords", async () => {
+  const browser = island(),
+    a = browser(),
+    b = browser();
+  expect((await a("quick")).status).toBe(401);
+  expect((await a("register", "apple")).status).toBe(200);
+  expect((await b("register", "APPLE")).status).toBe(400);
+  expect((await b("login", "apple", "", "incorrect-password")).status).toBe(
+    400,
+  );
+  await a("logout");
+  expect((await a("status")).status).toBe(401);
+  expect((await b("login", "apple")).me.name).toBe("apple");
+});
+it("allows one concurrent join, enforces turns and awards timeout XP once", async () => {
+  const browser = island(),
+    a = browser(),
+    b = browser(),
+    c = browser();
+  await a("register", "apple");
+  await b("register", "berry");
+  await c("register", "cider");
+  const { room } = await a("create");
+  await a("invite", "berry", room.code);
+  expect((await b("status")).me.invites[0].code).toBe(room.code);
+  const joined = await Promise.all(
+    [b, c].map((player) => player("join", room.code)),
+  );
+  expect(joined.map((x) => x.status).sort()).toEqual([200, 400]);
+  const other = joined[0].status === 200 ? b : c;
+  expect((await other("word", "apple", room.code)).error).toMatch(/turn/);
+  expect((await a("word", room.words[0], room.code)).error).toMatch(/Already/);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(room.deadline + 1000);
+  try {
+    expect((await other("status")).me.xp).toBe(30);
+    expect((await other("status")).me.games).toBe(1);
+    expect((await a("status")).me.wins).toBe(0);
+  } finally {
+    clock.mockRestore();
+  }
+});

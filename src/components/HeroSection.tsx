@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, MapPin, Plane, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { profile } from "@/portfolio";
@@ -7,7 +7,7 @@ import PassportBook from "./PassportBook";
 import { Computer, DeskTools } from "./DeskTools";
 import { collect, useCollection } from "@/collection";
 import { useGarden } from "@/garden";
-import WordBlitz from "./WordBlitz";
+const World = lazy(() => import("../world/World"));
 
 export default function HeroSection() {
   const [open, setOpen] = useState<"passport" | "game" | "computer" | null>(null);
@@ -17,15 +17,28 @@ export default function HeroSection() {
   const desktop = open === "computer";
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const game = useRef<HTMLButtonElement>(null);
+  const [arcade, setArcade] = useState(false);
+  function enter(game: boolean) {
+    setArcade(game);
+    setOpen("game");
+  }
   const close = useRef<HTMLButtonElement>(null);
   const playing = open === "game";
 
   useEffect(() => {
-    const target = location.hash === "#passport" ? opener : location.hash === "#play-wordblitz" ? game : null;
-    if (!target) return;
-    history.replaceState(null, "", location.pathname + location.search);
-    target.current?.click();
+    function launch() {
+      const hash = location.hash;
+      if (!["#play-wordblitz", "#passport", "#pip-world"].includes(hash)) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      if (hash === "#passport") opener.current?.click();
+      else {
+        returnFocus.current = computer.current;
+        enter(hash === "#play-wordblitz");
+      }
+    }
+    launch();
+    window.addEventListener("hashchange", launch);
+    return () => window.removeEventListener("hashchange", launch);
   }, []);
 
   return (
@@ -112,18 +125,6 @@ export default function HeroSection() {
             >
               <img src="/computer.svg" alt="" width="200" height="237" />
             </button>
-            <button
-              className="machine"
-              ref={game}
-              aria-label="WordBlitz ▶ Play solo demo"
-              aria-haspopup="dialog"
-              onClick={() => {
-                returnFocus.current = game.current;
-                setOpen("game");
-              }}
-            >
-              <span>WordBlitz</span>
-            </button>
           </div>
         </div>
         <div className="hero-meta">
@@ -152,46 +153,52 @@ export default function HeroSection() {
       <Dialog.Root open={open !== null} onOpenChange={(value) => !value && setOpen(null)}>
         <Dialog.Portal>
           <Dialog.Overlay
-            className={playing || desktop ? "desk-overlay" : "desk-overlay studio"}
+            className={
+              playing ? "desk-overlay world-overlay" : desktop ? "desk-overlay" : "desk-overlay studio"
+            }
             data-lenis-prevent=""
           >
             <Dialog.Content
-              className={"desk-dialog" + (playing ? " arcade" : desktop ? " computer-dialog" : "")}
+              onEscapeKeyDown={(e) => {
+                if (playing) {
+                  e.preventDefault();
+                  setOpen("computer");
+                }
+              }}
+              className={"desk-dialog" + (playing ? " world-dialog" : desktop ? " computer-dialog" : "")}
               onCloseAutoFocus={(e) => {
                 e.preventDefault();
                 returnFocus.current?.focus({ preventScroll: true });
               }}
             >
               <Dialog.Title className="sr-only">
-                {desktop ? "Desk OS" : playing ? "WordBlitz mini game" : "Priyanshu's portfolio passport"}
+                {desktop ? "Desk OS" : playing ? "Pip World" : "Priyanshu's portfolio passport"}
               </Dialog.Title>
               <Dialog.Description className="sr-only">
                 {desktop
                   ? "Explore the projects, collection and game."
                   : playing
-                    ? "Connect words by matching letters."
+                    ? "Log in to visit the island and play WordBlitz."
                     : "Browse my profile, work and skills."}
               </Dialog.Description>
               <Dialog.Close
                 className="desk-close"
-                aria-label={desktop ? "Close computer" : playing ? "Close WordBlitz" : "Close passport"}
+                hidden={playing}
+                aria-label={desktop ? "Close computer" : playing ? "Close Pip World" : "Close passport"}
                 ref={close}
               >
                 <X />
               </Dialog.Close>
               {desktop ? (
-                <Computer play={() => setOpen("game")} />
+                <Computer play={() => enter(false)} />
               ) : playing ? (
-                <>
-                  <WordBlitz />
-                  <button className="game-home" onClick={() => setOpen("computer")}>
-                    Back to Desk OS
-                  </button>
-                </>
+                <Suspense fallback={<div role="status">Opening Pip World…</div>}>
+                  <World arcade={arcade} back={() => setOpen("computer")} />
+                </Suspense>
               ) : (
                 <PassportBook
                   onPlay={() => {
-                    setOpen("game");
+                    enter(true);
                     close.current?.focus();
                   }}
                 />

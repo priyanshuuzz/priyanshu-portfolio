@@ -27,13 +27,13 @@ describe("Desk discoveries", () => {
     for (const project of projects)
       expect(sheet.getByText(project.title).closest("a")).toHaveAttribute("href", projectPath(project));
   });
-  it("opens all case studies, returns to the desktop and starts the game", () => {
+  it("opens all case studies, returns to the desktop and opens Pip World", () => {
     const play = vi.fn();
     render(<Computer play={play} />);
     fireEvent.click(screen.getByText("Projects"));
     expect(screen.getAllByRole("link")).toHaveLength(projects.length);
     fireEvent.click(screen.getByText("Back to desktop"));
-    fireEvent.click(screen.getByText("WordBlitz"));
+    fireEvent.click(screen.getByRole("button", { name: /Pip World/ }));
     expect(play).toHaveBeenCalledOnce();
   });
   it("shares finds with the passport and counts each stop only once", () => {

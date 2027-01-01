@@ -307,21 +307,11 @@
   display: block;
   width: 100%;
 }
-.computer-prop .machine {
-  position: absolute;
-  left: 10%;
-  bottom: -10%;
-  width: 80%;
-  min-height: 30px;
-  font: 600 clamp(0.96rem, 1.6vw, 1.32rem) var(--hand);
-  color: #234022;
-  background: #fcf3c8;
-  rotate: -7deg;
-  box-shadow: 1px 3px 5px #29351e33;
-}
-.computer-prop .machine:hover {
-  rotate: -2deg;
-}
+.world-entry {background:#d3e69b;border:2px dashed #5b773c;border-radius:12px}
+.world-entry small{font-size:.74rem}
+.desk-overlay.world-overlay {padding:0;background:#fff3d3;z-index:120}
+.desk-dialog.world-dialog{width:100%;max-width:none;height:100dvh;max-height:none;filter:none;animation:none;overflow:hidden}
+.world-dialog>.desk-close{display:none}
 .computer-dialog {
   width: min(94vw, 670px);
 }

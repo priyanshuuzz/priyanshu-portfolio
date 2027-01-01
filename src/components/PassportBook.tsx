@@ -258,7 +258,7 @@ export default function PassportBook({ onPlay }: { onPlay: () => void }) {
                     </p>
                     <img src="/computer.svg" alt="" width="135" height="160" />
                     <h3>Play WordBlitz</h3>
-                    <p>Start with ORBIT. Can you connect all six words?</p>
+                    <p>Visit the Pip World Arcade to challenge a friend.</p>
                     <button className="action primary" onClick={onPlay}>
                       Play WordBlitz <ArrowUpRight />
                     </button>

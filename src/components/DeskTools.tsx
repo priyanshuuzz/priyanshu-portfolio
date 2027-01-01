@@ -14,7 +14,7 @@ import {
   Coffee,
   Save,
   X,
-  Gamepad2,
+  Trees,
   Monitor,
   FileText,
   Check,
@@ -198,9 +198,9 @@ export function Computer({ play }: { play: () => void }) {
               <FolderOpen />
               Projects
             </button>
-            <button onClick={play}>
-              <Gamepad2 />
-              WordBlitz
+            <button className="world-entry" onClick={play}>
+              <Trees />
+              Pip World <small>Log in to enter</small>
             </button>
             <a href="/resume/">
               <FileText />
