@@ -37,3 +37,25 @@ The default public origin is `https://priyanshu-ojha.netlify.app`. Set `VITE_SIT
 ## Design credits
 
 The previous hero adapted [React Bits BlurText](https://reactbits.dev/text-animations/blur-text) by David Haz under the [bundled license](public/react-bits-license.txt). The design review used [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0), UI UX Pro Max, Impeccable and 0design’s audit. See [the tool notes](DESIGN.md) for the design decisions.
+
+## Pip World on Amplify preview
+
+Open #play-wordblitz, #pip-chatroom or #pip-browser on the preview origin. All three use the same island account. WordBlitz uses the town record and Pip Chatroom uses a separate chatroom record. Browser pages stay in the active window's memory. The reader is adapted from Blood Browser's Markdown traversal under the license in public/blood-browser-license.txt.
+
+The preview uses AppSync Events in ap-south-1. The pip namespace sends refresh hints on /pip/world and /pip/chat. Clients refetch private state through the authenticated API. The app falls back to polling when WebSockets are unavailable. Amplify and Netlify have independent accounts, rooms and messages.
+
+* PIP_EVENT_HOST is the AppSync HTTP hostname.
+* PIP_SUBSCRIBE_KEY is a client-visible subscription key. Rotate it before 1 January 2028 and redeploy preview.
+* PIP_PUBLISH_TOKEN is server-only. Store it as an Amplify secret. The namespace checks the same high-entropy value in x-pip-publisher before forwarding any event. Keep access to the namespace code restricted. Never commit a populated handler or put this token in a VITE variable.
+
+When configuring a new namespace, replace the placeholder privately before enabling API key publishing. Verify a request with only the subscription key is rejected and a signed-in chat write reaches another browser.
+
+```js
+import { util } from '@aws-appsync/utils';
+export function onPublish(ctx) {
+  const path = ctx.info.channel.path;
+  if (path !== '/pip/world' && path !== '/pip/chat') util.unauthorized();
+  if (ctx.request.headers['x-pip-publisher'] !== 'PUBLISHER_TOKEN') util.unauthorized();
+  return ctx.events.map(({id}) => ({id, payload:{refresh:true}}));
+}
+```

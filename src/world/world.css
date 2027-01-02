@@ -657,3 +657,122 @@ html.pip-mouse .pw-world :is(input, textarea) {
     opacity: 0;
   }
 }
+
+.pw-art.pw-harbor {
+  background-image: url(/pip-harbor.webp);
+}
+.pw-harbor .pw-place {
+  height: 32%;
+  width: 27%;
+}
+.pw-harbor .pw-guide {
+  left: 59%;
+  top: 39%;
+}
+.pw-world .pw-ferry {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff3c9;
+  white-space: nowrap;
+  z-index: 2;
+}
+.harbor-label,
+.harbor-label b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.harbor-label button,
+.harbor-label small[data-live="true"] {
+  color: #296743;
+}
+.cafe-log {
+  overflow: auto;
+  max-height: 36dvh;
+  min-height: 145px;
+  padding: 10px;
+  background: #f1e8cd;
+  border-radius: 14px;
+  overscroll-behavior: contain;
+}
+.cafe-log > div {
+  padding: 10px 14px;
+  background: #fffdf6;
+  max-width: 88%;
+  width: fit-content;
+  border-radius: 16px 16px 16px 3px;
+  margin-bottom: 8px;
+}
+.cafe-log > div.mine {
+  margin-left: auto;
+  background: #daedbc;
+  border-radius: 16px 16px 3px 16px;
+}
+.cafe-log .harbor-label {
+  font-size: 12px;
+  margin-bottom: 4px;
+  gap: 12px;
+}
+.pw-discover {
+  padding: 20px;
+  border-radius: 18px;
+  background: #deebc4;
+  color: #2d573d;
+}
+.pw-discover button {
+  font-size: 13px;
+  border-radius: 20px;
+  background: #fffae9;
+  margin: 8px 4px 0 0;
+  padding: 7px 10px;
+}
+.pip-read {
+  white-space: pre-wrap;
+  max-height: 37dvh;
+  overflow: auto;
+  line-height: 1.65;
+  overscroll-behavior: contain;
+}
+.pw-body a {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .pw-world .pw-ferry {
+    top: 73px;
+    font-size: 14px;
+  }
+  .pw-world .pw-dock {
+    max-width: 96vw;
+    overflow: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .pw-dock button {
+    flex-shrink: 0;
+  }
+}
+.pw-harbor-nav {
+  display: none;
+}
+@media (max-width: 760px) {
+  .pw-harbor-nav {
+    position: absolute;
+    bottom: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .pw-harbor-nav button {
+    padding: 10px 14px;
+    border-radius: 22px;
+    background: var(--cream);
+    font-size: 14px;
+    box-shadow: 0 3px #997041;
+    color: var(--forest);
+  }
+}

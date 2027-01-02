@@ -1,3 +1,7 @@
+import { PipBrowser } from "./PipBrowser";
+import { PipChatroom } from "./PipChatroom";
+import { useLive } from "./useLive";
+import { Compass, Sailboat, MessagesSquare } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import {
   Eye,
@@ -19,18 +23,16 @@ import {
   Paintbrush,
   Code2,
   ShoppingBag,
-  Check,
-  Copy,
   MessageCircle,
 } from "lucide-react";
 import Pip from "../components/Pip";
-import WordBlitz from "../components/WordBlitz";
+import { WordBlitzApp } from "./WordBlitzApp";
 import "./world.css";
 
 const apps = [
   ["My cottage", House, 23, 35],
   ["Hall of Fame", Trophy, 50, 29],
-  ["Arcade", Gamepad2, 80, 39],
+  ["WordBlitz", Gamepad2, 80, 39],
   ["Focus mill", Wind, 27, 73],
   ["Post office", Mail, 74, 73],
   ["Notebook", NotebookPen],
@@ -39,6 +41,8 @@ const apps = [
   ["Code lab", Code2],
   ["Market", ShoppingBag],
   ["Pip", MessageCircle],
+  ["Pip Chatroom", MessagesSquare],
+  ["Pip Browser", Compass],
 ] as const;
 type Room = {
   players: string[];
@@ -56,8 +60,14 @@ type Player = {
   games: number;
   history: string[];
 };
-type Data = { me: Player; room: Room | null; ranks: Player[]; now: number };
-type Run = (action: string, value?: string, password?: string) => Promise<boolean>;
+export type Data = {
+  live?: { key: string; host: string };
+  me: Player;
+  room: Room | null;
+  ranks: Player[];
+  now: number;
+};
+export type Run = (action: string, value?: string, password?: string) => Promise<boolean>;
 const badges = ["🌱", "🍓", "🌻", "🍄", "🦊", "🐝"];
 function useSaved<T>(key: string, initial: T): [T, (next: T) => void] {
   const [v, set] = useState(() => {
@@ -144,175 +154,15 @@ function WindowBox({
     </section>
   );
 }
-function Arcade({ data, run, now, busy }: { data: Data; run: Run; now: number; busy: boolean }) {
-  const [friend, setFriend] = useState("");
-  const [sent, setSent] = useState("");
-  const [code, update] = useState("");
-  const [word, type] = useState("");
-  const [solo, practice] = useState(false);
-  const [copied, copy] = useState(false);
-  const r = data.room;
-  if (!r && solo)
-    return (
-      <>
-        <button onClick={() => practice(false)}>← Lobby</button>
-        <WordBlitz />
-      </>
-    );
-  if (!r)
-    return (
-      <>
-        <div className="pw-banner">
-          <h2>WordBlitz</h2>
-          <p>Last letter starts the next word. 30 seconds per turn. Draw after 20 moves.</p>
-        </div>
-        <div className="pw-row">
-          <button className="pw-go" disabled={busy} onClick={() => run("quick")}>
-            Quick match
-          </button>
-          <button className="pw-alt" disabled={busy} onClick={() => run("create")}>
-            Create room
-          </button>
-        </div>
-        <form
-          className="pw-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run("join", code);
-          }}
-        >
-          <input
-            aria-label="Room code"
-            placeholder="Room code"
-            required
-            maxLength={8}
-            value={code}
-            onChange={(e) => update(e.target.value.toUpperCase())}
-          />
-          <button className="pw-go" disabled={busy}>
-            Join
-          </button>
-        </form>
-        <button className="pw-alt" disabled={busy} onClick={() => run("bot")}>
-          Play against Pip
-        </button>
-        <button className="pw-alt" onClick={() => practice(true)}>
-          Solo practice
-        </button>
-      </>
-    );
-  const mine = r.players[(r.words.length - 1) % 2] === data.me.name;
-  const waiting = r.players.length === 1;
-  return (
-    <>
-      <small>
-        WordBlitz · {r.players.includes("Pip") ? "Against Pip" : r.quick ? "Quick match" : "Private table"}
-      </small>
-      {waiting ? (
-        <>
-          <h2>{r.quick ? "Finding a player…" : "Invite a friend"}</h2>
-          <p>Share this room code. The match starts when they join.</p>
-          <button
-            className="pw-code"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(r.code);
-                copy(true);
-              } catch {
-                copy(false);
-              }
-            }}
-          >
-            {r.code}
-            {copied ? <Check /> : <Copy />}
-          </button>
-          {!r.quick && (
-            <>
-              <form
-                className="pw-row"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (await run("invite", friend)) {
-                    setSent(friend);
-                    setFriend("");
-                  }
-                }}
-              >
-                <input
-                  aria-label="Friend username"
-                  placeholder="Friend’s username"
-                  required
-                  value={friend}
-                  onChange={(e) => {
-                    setFriend(e.target.value);
-                    setSent("");
-                  }}
-                />
-                <button className="pw-go" disabled={busy}>
-                  Invite
-                </button>
-              </form>
-              {sent && <p role="status">Sent to {sent}’s Post office.</p>}
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <h2>
-            {r.winner
-              ? r.winner === "Draw"
-                ? "It’s a draw"
-                : r.winner === data.me.name
-                  ? "You won!"
-                  : "Well played"
-              : mine
-                ? "Your turn"
-                : r.players.find((n) => n !== data.me.name) + "’s turn"}
-          </h2>
-          <p>
-            {r.players.join(" vs ")} ·{" "}
-            {r.winner
-              ? r.winner === "Draw"
-                ? "20 moves"
-                : r.winner + " won"
-              : Math.max(0, Math.ceil((r.deadline - now) / 1000)) + "s left"}
-          </p>
-          <div className="pw-chain">
-            {r.words.map((w) => (
-              <span key={w}>{w}</span>
-            ))}
-          </div>
-          {!r.winner && (
-            <form
-              className="pw-row"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (await run("word", word)) type("");
-              }}
-            >
-              <input
-                autoComplete="off"
-                aria-label="Your word"
-                placeholder={"Start with " + r.words.at(-1).slice(-1).toUpperCase()}
-                required
-                disabled={!mine || busy}
-                value={word}
-                onChange={(e) => type(e.target.value)}
-              />
-              <button className="pw-go" disabled={!mine || busy}>
-                Play
-              </button>
-            </form>
-          )}
-        </>
-      )}
-      <button className="pw-alt" disabled={busy} onClick={() => run("leave")}>
-        {r.winner ? "Back to lobby" : waiting ? "Cancel" : "Forfeit match"}
-      </button>
-    </>
-  );
-}
-export default function World({ arcade, back }: { arcade: boolean; back: () => void }) {
+export default function World({
+  invite = "",
+  entry,
+  back,
+}: {
+  invite?: string;
+  entry?: number;
+  back: () => void;
+}) {
   const [data, set] = useState<Data | null>(null);
   const [loading, load] = useState(true);
   const [busy, lock] = useState(false);
@@ -326,7 +176,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
   });
   const [visible, reveal] = useState(false);
   const [fieldError, invalid] = useState<"name" | "pass" | null>(null);
-  const [active, show] = useState<number[]>(arcade ? [2] : []);
+  const [active, show] = useState<number[]>(entry !== undefined ? [entry] : []);
   const [mini, hide] = useState<number[]>([]);
   const [search, query] = useState<string | null>(null);
   const [time, tick] = useState(Date.now());
@@ -336,6 +186,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
     pending = useRef(false);
   const roomCode = data?.room?.code;
   const loggedIn = !!data;
+
   const playing = !!roomCode && !data?.room?.winner;
   const run: Run = useCallback(
     async (action, value = "", password = "") => {
@@ -365,7 +216,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
           reveal(false);
           invalid(null);
           set(null);
-          show(arcade ? [2] : []);
+          show(entry !== undefined ? [entry] : []);
           hide([]);
           query(null);
           return false;
@@ -384,7 +235,8 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
         }
         sync.current = result.now - Date.now();
         set(result);
-        if (result.room && !roomCode) show((a) => [...a.filter((i) => i !== 2), 2]);
+        if (result.room && !roomCode && (entry === undefined || entry === 2 || action === "join"))
+          show((a) => [...a.filter((i) => i !== 2), 2]);
         return true;
       } catch {
         if (index === seq.current) warn("Connection lost. Check your network and retry.");
@@ -398,25 +250,35 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
         }
       }
     },
-    [roomCode, arcade, loggedIn],
+    [roomCode, entry, loggedIn],
   );
+  const live = useLive(data?.live?.host, data?.live?.key, () => {
+    if (!document.hidden) void run("status");
+  });
   useEffect(() => {
     run("status");
   }, [run]);
   useEffect(() => {
     if (!loggedIn) return;
     const timer = setInterval(() => tick(Date.now()), 1000);
+    function resume() {
+      if (!document.hidden) run("status");
+    }
+    window.addEventListener("online", resume);
+    document.addEventListener("visibilitychange", resume);
     const poll = setInterval(
       () => {
         if (!document.hidden) run("status");
       },
-      playing ? 1800 : 30000,
+      playing ? (live ? 4000 : 1800) : 30000,
     );
     return () => {
+      window.removeEventListener("online", resume);
+      document.removeEventListener("visibilitychange", resume);
       clearInterval(timer);
       clearInterval(poll);
     };
-  }, [loggedIn, playing, run]);
+  }, [loggedIn, playing, live, run]);
   function open(i: number) {
     show((a) => [...a.filter((n) => n !== i), i]);
     hide((a) => a.filter((n) => n !== i));
@@ -544,6 +406,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
     );
   return (
     <Island
+      invite={invite}
       key={data.me.name}
       {...{ data, run, back, busy, error, warn, active, show, mini, hide, search, query, open, time }}
       now={time + sync.current}
@@ -551,6 +414,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
   );
 }
 type IslandProps = {
+  invite: string;
   data: Data;
   run: Run;
   back: () => void;
@@ -568,6 +432,7 @@ type IslandProps = {
   now: number;
 };
 function Island({
+  invite,
   data,
   run,
   back,
@@ -595,17 +460,22 @@ function Island({
   const [skin, decorate] = useSaved(key + "skin", 0);
   const [script, edit] = useState("<h1>Hello, island!</h1>");
   const [ink, color] = useState("#37623c");
+  const [harbor, sail] = useState(active.includes(11) || active.includes(12));
   const map = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = map.current;
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
+  }, [harbor]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const remaining = Math.max(0, Math.ceil((end - time) / 1000));
   const front = active.filter((i) => !mini.includes(i)).at(-1);
   const r = data.room;
   function app(i: number) {
     switch (i) {
+      case 11:
+        return <PipChatroom me={me.name} config={data.live} />;
+      case 12:
+        return <PipBrowser />;
       case 0:
         return (
           <>
@@ -656,7 +526,7 @@ function Island({
           </>
         );
       case 2:
-        return <Arcade {...{ data, run, busy, now }} />;
+        return <WordBlitzApp invite={invite} {...{ data, run, busy, now }} />;
       case 3:
         return (
           <>
@@ -694,12 +564,12 @@ function Island({
             ))}
             <p>
               {r && !r.winner && r.players.length === 1
-                ? "Send your friend this code to meet in the Arcade."
+                ? "Send your friend this code to meet in WordBlitz."
                 : "Start a private match or join a friend with a room code."}
             </p>
             {r?.players.length === 1 && <strong>{r.code}</strong>}
             <button className="pw-go" onClick={() => open(2)}>
-              Visit Arcade
+              Visit WordBlitz
             </button>
           </>
         );
@@ -822,44 +692,78 @@ function Island({
   return (
     <div className={"pw-world" + (quiet ? " still" : "") + (gold ? " golden" : "")}>
       <div ref={map} className="pw-map">
-        <div className="pw-art">
-          {apps.slice(0, 5).map(([title, Icon, x, y], i) => (
-            <button
-              key={title}
-              className="pw-place"
-              style={{ left: x + "%", top: y + "%" }}
-              onClick={() => open(i)}
-            >
-              <span>
-                <Icon />
-                {i === 0 ? me.name + "’s home" : title}
-              </span>
-            </button>
-          ))}
-          <span className="pw-flowers">{["🌼", "🌻", "🌸"][skin]}</span>
-          {[
-            [12, 54],
-            [56, 66],
-            [88, 78],
-          ].map(([x, y], n) =>
-            finds.includes(n) ? null : (
-              <button
-                key={n}
-                aria-label="Collect golden leaf"
-                className="pw-leaf"
-                style={{ left: x + "%", top: y + "%" }}
-                onClick={() => collect([...finds, n])}
-              >
-                <Leaf />
-              </button>
-            ),
+        <div key={String(harbor)} className={"pw-art" + (harbor ? " pw-harbor" : "")}>
+          {harbor ? (
+            <>
+              {[11, 12, 0].map((id, index) => {
+                const [title, Icon] = id ? apps[id] : (["Home island", Sailboat] as const);
+                return (
+                  <button
+                    key={id}
+                    className="pw-place"
+                    style={{ left: [21, 79, 48][index] + "%", top: [46, 43, 81][index] + "%" }}
+                    onClick={() => (id ? open(id) : sail(false))}
+                  >
+                    <span>
+                      <Icon />
+                      {title}
+                    </span>
+                  </button>
+                );
+              })}
+            </>
+          ) : (
+            <>
+              {apps.slice(0, 5).map(([title, Icon, x, y], i) => (
+                <button
+                  key={title}
+                  className="pw-place"
+                  style={{ left: x + "%", top: y + "%" }}
+                  onClick={() => open(i)}
+                >
+                  <span>
+                    <Icon />
+                    {i === 0 ? me.name + "’s home" : title}
+                  </span>
+                </button>
+              ))}
+              <span className="pw-flowers">{["🌼", "🌻", "🌸"][skin]}</span>
+              {[
+                [12, 54],
+                [56, 66],
+                [88, 78],
+              ].map(([x, y], n) =>
+                finds.includes(n) ? null : (
+                  <button
+                    key={n}
+                    aria-label="Collect golden leaf"
+                    className="pw-leaf"
+                    style={{ left: x + "%", top: y + "%" }}
+                    onClick={() => collect([...finds, n])}
+                  >
+                    <Leaf />
+                  </button>
+                ),
+              )}
+            </>
           )}
           <button className="pw-guide" aria-label="Talk to Pip" onClick={() => open(10)}>
             <Pip />
           </button>
         </div>
       </div>
-      <span className="pw-swipe">← Swipe to explore →</span>
+      <button className="pw-chip pw-ferry" onClick={() => sail(!harbor)}>
+        <Sailboat size={18} />
+        {harbor ? "Home island" : "Sail to Harbor"}
+      </button>
+      {harbor ? (
+        <div className="pw-harbor-nav">
+          <button onClick={() => open(11)}>Pip Chatroom</button>
+          <button onClick={() => open(12)}>Pip Browser</button>
+        </div>
+      ) : (
+        <span className="pw-swipe">← Swipe to explore →</span>
+      )}
       <div className="pw-bar">
         <button className="pw-chip" onClick={back}>
           <ArrowLeft /> Desk OS
@@ -869,7 +773,7 @@ function Island({
         </button>
       </div>
       <div className="pw-dock">
-        {[0, 2, 1, 3, 4, 5, 6, ...active.filter((i) => i > 6)].map((i) => {
+        {[0, 2, 11, 12, 1, 3, 4, 5, 6, ...active.filter((i) => i > 6 && i < 11)].map((i) => {
           const [title, Icon] = apps[i];
           return (
             <button
@@ -933,7 +837,7 @@ function Island({
         <button className="pw-alert" role="alert" onClick={() => warn("")}>
           {error} ×
         </button>
-      ) : r && front !== 2 ? (
+      ) : r && front !== 2 && front !== 11 && front !== 12 ? (
         <button className="pw-alert" onClick={() => open(2)}>
           {r.winner
             ? "Match finished"

@@ -81,3 +81,18 @@ it("allows one concurrent join, enforces turns and awards timeout XP once", asyn
     clock.mockRestore();
   }
 });
+
+it("isolates guest access, preserves case, limits chat and restricts deletion to the author", async () => {
+  const browser = island(),
+    a = browser(),
+    b = browser();
+  expect((await a("chat", "Hello")).status).toBe(401);
+  await a("register", "alice");
+  await b("register", "berry");
+  const msg = (await a("chat", "Hello Harbor")).chat[0];
+  expect(msg.text).toBe("Hello Harbor");
+  expect((await a("chat", "again")).status).toBe(400);
+  expect((await b("unsend", msg.id)).chat).toHaveLength(1);
+  expect((await a("unsend", msg.id)).chat).toHaveLength(0);
+  expect((await b("chat", "x".repeat(281))).status).toBe(400);
+});

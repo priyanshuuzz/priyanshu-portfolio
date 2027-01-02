@@ -22,8 +22,11 @@ type Room = {
   winner?: string;
   dismissed?: string[];
 };
+type ChatLine = { id: string; from: string; text: string; at: number };
 type Town = { rooms: Room[]; players: Record<string, Player> };
 export interface Storage {
+  live?: { host: string; key: string };
+  notify?: (channel: "world" | "chat") => Promise<void>;
   read(key: string): Promise<{ data: unknown; etag?: string } | null>;
   write(key: string, value: unknown, etag?: string): Promise<boolean>;
   remove(key: string): Promise<void>;
@@ -56,6 +59,8 @@ function finish(town: Town, r: Room, loser: string) {
 }
 function play(town: Town, name: string, action: string, value: string, code: string) {
   const now = Date.now();
+  const raw = value.trim();
+  value = raw.toLowerCase();
   const me = (town.players[name] ??= { name, wins: 0, games: 0, xp: 0, history: [] });
   const contains = (r: Room) => r.players.includes(name) && !r.dismissed?.includes(name);
   for (const r of town.rooms) {
@@ -75,6 +80,8 @@ function play(town: Town, name: string, action: string, value: string, code: str
     );
   }
   if (["bot", "quick", "create", "join"].includes(action)) {
+    if (action === "join" && room?.code === value.toUpperCase() && !room.winner)
+      fail("You’re already here. Your friend needs a separate account on another device or browser.");
     if (room && !room.winner) fail("Finish or leave your current room first.");
     for (const old of town.rooms) if (old.winner && contains(old)) (old.dismissed ??= []).push(name);
     const waiting = town.rooms.filter((r) => r.players.length === 1);
@@ -173,7 +180,10 @@ export async function handle(request: Request, store: Storage, ip: string) {
     let name = "";
     if (action === "register" || action === "login") {
       name = value.trim().toLowerCase();
-      if (!/^[a-z][a-z0-9_]{2,19}$/.test(name) || Object.prototype.hasOwnProperty.call(Object.prototype, name))
+      if (
+        !/^[a-z][a-z0-9_]{2,19}$/.test(name) ||
+        Object.prototype.hasOwnProperty.call(Object.prototype, name)
+      )
         fail("Use 3–20 letters, numbers or underscores. Start with a letter.");
       if (password.length < 10 || password.length > 128) fail("Use a password of 10–128 characters.");
       const rateKey = "rate/" + hash(ip);
@@ -202,14 +212,41 @@ export async function handle(request: Request, store: Storage, ip: string) {
       if (!session || session.expires <= Date.now()) return reply({ me: null }, 401);
       name = session.name;
     }
+    if (["chat", "unsend", "messages"].includes(action)) {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const entry = await store.read("chatroom");
+        const now = Date.now();
+        const previous = (entry?.data ?? []) as ChatLine[];
+        let chat = previous.filter((m) => now - m.at < 86400000);
+        if (action === "chat") {
+          const text = value.trim().replace(/\s+/g, " ");
+          if (!text || text.length > 280) fail("Write 1–280 characters.");
+          if (chat.some((m) => m.from === name && now - m.at < 1500))
+            fail("Give it a moment before sending again.");
+          chat = [...chat, { id: randomBytes(12).toString("hex"), from: name, text, at: now }].slice(-50);
+        }
+        if (action === "unsend") chat = chat.filter((m) => m.from !== name || m.id !== value);
+        if (action !== "chat" && chat.length === previous.length) return reply({ chat });
+        if (await store.write("chatroom", chat, entry?.etag)) {
+          await store.notify?.("chat").catch((e) => console.warn("Chat sync unavailable", e.name, e.code));
+          return reply({ chat });
+        }
+      }
+      fail("Chat busy. Try again.");
+    }
     // Compare-and-swap prevents simultaneous joins or submissions overwriting one another.
     for (let attempt = 0; attempt < 6; attempt++) {
       const snapshot = await store.read("town");
       const town = (snapshot?.data ?? { rooms: [], players: {} }) as Town;
       const before = JSON.stringify(town);
-      const result = play(town, name, action, value.trim().toLowerCase(), code);
-      if (JSON.stringify(town) === before || (await store.write("town", town, snapshot?.etag)))
+      const result = { ...play(town, name, action, value, code), live: store.live };
+      if (JSON.stringify(town) === before) return reply(result);
+      if (await store.write("town", town, snapshot?.etag)) {
+        // A failed event must never invalidate an already committed move.
+        if (!["login", "register"].includes(action))
+          await store.notify?.("world").catch((e) => console.warn("Live sync unavailable", e.name, e.code));
         return reply(result);
+      }
     }
     return fail("Room busy. Try again.");
   } catch (error) {

@@ -17,9 +17,10 @@ export default function HeroSection() {
   const desktop = open === "computer";
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const [arcade, setArcade] = useState(false);
-  function enter(game: boolean) {
-    setArcade(game);
+  const [invite, setInvite] = useState("");
+  const [entry, setEntry] = useState<number>();
+  function enter(game: boolean, app?: number) {
+    setEntry(game ? 2 : app);
     setOpen("game");
   }
   const close = useRef<HTMLButtonElement>(null);
@@ -27,13 +28,19 @@ export default function HeroSection() {
 
   useEffect(() => {
     function launch() {
-      const hash = location.hash;
-      if (!["#play-wordblitz", "#passport", "#pip-world"].includes(hash)) return;
+      const link = location.hash.match(/^#play-wordblitz\/([a-f0-9]{8})$/i);
+      const hash = link ? "#play-wordblitz" : location.hash;
+      if (!["#play-wordblitz", "#passport", "#pip-world", "#pip-chatroom", "#pip-browser"].includes(hash))
+        return;
       history.replaceState(null, "", location.pathname + location.search);
       if (hash === "#passport") opener.current?.click();
       else {
         returnFocus.current = computer.current;
-        enter(hash === "#play-wordblitz");
+        setInvite(link?.[1] ?? "");
+        enter(
+          hash === "#play-wordblitz",
+          hash === "#pip-chatroom" ? 11 : hash === "#pip-browser" ? 12 : undefined,
+        );
       }
     }
     launch();
@@ -193,7 +200,12 @@ export default function HeroSection() {
                 <Computer play={() => enter(false)} />
               ) : playing ? (
                 <Suspense fallback={<div role="status">Opening Pip World…</div>}>
-                  <World arcade={arcade} back={() => setOpen("computer")} />
+                  <World
+                    key={String(entry) + invite}
+                    invite={invite}
+                    entry={entry}
+                    back={() => setOpen("computer")}
+                  />
                 </Suspense>
               ) : (
                 <PassportBook

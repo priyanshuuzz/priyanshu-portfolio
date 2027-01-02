@@ -1,3 +1,4 @@
+import { live, notify } from "./events";
 import { createServer } from "node:http";
 import { createDatabaseConnector } from "@aws-amplifygen3/db-js";
 import pg from "pg";
@@ -17,6 +18,8 @@ function database() {
   }));
 }
 const storage: Storage = {
+  live,
+  notify,
   async read(key) {
     const db = await database();
     const rows = await db.query("select data, version::text as etag from public.pip_records where key=$1", [
