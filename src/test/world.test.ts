@@ -19,12 +19,7 @@ function island() {
   };
   return function browser() {
     let cookie = "";
-    return async (
-      action: string,
-      value = "",
-      code = "",
-      password = "test-only-credential",
-    ) => {
+    return async (action: string, value = "", code = "", password = "test-only-credential") => {
       const origin = "https://example.test";
       const res = await handle(
         new Request(origin + "/world", {
@@ -47,9 +42,7 @@ it("rejects unsigned play, duplicate registration and incorrect passwords", asyn
   expect((await a("quick")).status).toBe(401);
   expect((await a("register", "apple")).status).toBe(200);
   expect((await b("register", "APPLE")).status).toBe(400);
-  expect((await b("login", "apple", "", "incorrect-password")).status).toBe(
-    400,
-  );
+  expect((await b("login", "apple", "", "incorrect-password")).status).toBe(400);
   await a("logout");
   expect((await a("status")).status).toBe(401);
   expect((await b("login", "apple")).me.name).toBe("apple");
@@ -65,9 +58,7 @@ it("allows one concurrent join, enforces turns and awards timeout XP once", asyn
   const { room } = await a("create");
   await a("invite", "berry", room.code);
   expect((await b("status")).me.invites[0].code).toBe(room.code);
-  const joined = await Promise.all(
-    [b, c].map((player) => player("join", room.code)),
-  );
+  const joined = await Promise.all([b, c].map((player) => player("join", room.code)));
   expect(joined.map((x) => x.status).sort()).toEqual([200, 400]);
   const other = joined[0].status === 200 ? b : c;
   expect((await other("word", "apple", room.code)).error).toMatch(/turn/);
@@ -95,4 +86,51 @@ it("isolates guest access, preserves case, limits chat and restricts deletion to
   expect((await b("unsend", msg.id)).chat).toHaveLength(1);
   expect((await a("unsend", msg.id)).chat).toHaveLength(0);
   expect((await b("chat", "x".repeat(281))).status).toBe(400);
+});
+it("keeps presence, speech, friends, whispers, challenges and blocks scoped", async () => {
+  const browser = island(),
+    a = browser(),
+    b = browser(),
+    c = browser();
+  await a("register", "alice");
+  await b("register", "berry");
+  await c("register", "carol");
+  const send = (user: ReturnType<typeof browser>, op: string, params = {}) =>
+    user("social", JSON.stringify({ op, ...params }));
+  await send(a, "enter");
+  const seen = await send(b, "enter");
+  expect(seen.people[0].name).toBe("alice");
+  expect(seen.people[0].node).not.toBe(seen.self.node);
+  await send(c, "travel", { zone: 2 });
+  await send(a, "say", { text: "Hi!" });
+  expect((await send(b, "watch")).people[0].said).toBe("Hi!");
+  expect((await send(c, "watch")).people[0].said).toBeUndefined();
+  await send(a, "friend", { target: "berry" });
+  expect((await send(b, "friend", { target: "alice" })).friends).toContain("alice");
+  await send(b, "whisper", { target: "alice", text: "Private" });
+  expect((await send(a, "watch")).mail).toHaveLength(1);
+  expect((await send(c, "watch")).mail).toHaveLength(0);
+  const room = (await a("challenge", "berry")).room;
+  expect((await b("status")).me.invites[0].code).toBe(room.code);
+  await send(b, "block", { target: "alice" });
+  expect((await send(a, "watch")).people.map((p: { name: string }) => p.name)).not.toContain("berry");
+  expect((await b("join", room.code)).status).toBe(400);
+  expect((await send(a, "friend", { target: "berry" })).status).toBe(400);
+  await c("logout");
+  expect((await send(a, "watch")).people).toHaveLength(0);
+});
+it("expires idle players and rejects out-of-map positions", async () => {
+  const browser = island(),
+    a = browser(),
+    b = browser();
+  await a("register", "alice");
+  await b("register", "berry");
+  await a("social", '{"op":"enter"}');
+  expect((await a("social", '{"op":"move","zone":0,"node":99}')).status).toBe(400);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 40000);
+  try {
+    expect((await b("social", '{"op":"enter"}')).people).toHaveLength(0);
+  } finally {
+    clock.mockRestore();
+  }
 });

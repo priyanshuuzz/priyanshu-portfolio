@@ -1,3 +1,4 @@
+import { social, excluded } from "./social";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { validateWord, WORD_LIST } from "./words";
@@ -57,7 +58,7 @@ function finish(town: Town, r: Room, loser: string) {
     ].slice(0, 10);
   }
 }
-function play(town: Town, name: string, action: string, value: string, code: string) {
+function play(town: Town, name: string, action: string, value: string, code: string, blocked: Set<string>) {
   const now = Date.now();
   const raw = value.trim();
   value = raw.toLowerCase();
@@ -79,12 +80,12 @@ function play(town: Town, name: string, action: string, value: string, code: str
       8,
     );
   }
-  if (["bot", "quick", "create", "join"].includes(action)) {
+  if (["bot", "quick", "create", "join", "challenge"].includes(action)) {
     if (action === "join" && room?.code === value.toUpperCase() && !room.winner)
       fail("You’re already here. Your friend needs a separate account on another device or browser.");
     if (room && !room.winner) fail("Finish or leave your current room first.");
     for (const old of town.rooms) if (old.winner && contains(old)) (old.dismissed ??= []).push(name);
-    const waiting = town.rooms.filter((r) => r.players.length === 1);
+    const waiting = town.rooms.filter((r) => r.players.length === 1 && !blocked.has(r.players[0]));
     const match =
       action === "quick"
         ? waiting.find((r) => r.quick)
@@ -109,6 +110,15 @@ function play(town: Town, name: string, action: string, value: string, code: str
         words: [WORD_LIST[Math.floor(Math.random() * WORD_LIST.length)]],
       };
       town.rooms.unshift(room);
+      if (action === "challenge") {
+        if (!Object.prototype.hasOwnProperty.call(town.players, value) || value === name)
+          return fail("Player unavailable.");
+        const p = town.players[value];
+        p.invites = [{ from: name, code: id }, ...(p.invites ?? []).filter((i) => i.from !== name)].slice(
+          0,
+          8,
+        );
+      }
     }
   } else if (action === "word" || action === "leave") {
     if (!room || room.code !== code) return fail("This room has closed.");
@@ -142,7 +152,12 @@ function play(town: Town, name: string, action: string, value: string, code: str
     .sort((a, b) => b.xp - a.xp)
     .slice(0, 20)
     .map(({ name, wins, xp }) => ({ name, wins, xp }));
-  return { me, room: room ?? null, ranks, now };
+  return {
+    me: { ...me, invites: me.invites?.filter((i) => !blocked.has(i.from)) },
+    room: room ?? null,
+    ranks,
+    now,
+  };
 }
 export async function handle(request: Request, store: Storage, ip: string) {
   const headers = new Headers({ "Cache-Control": "no-store" });
@@ -173,6 +188,9 @@ export async function handle(request: Request, store: Storage, ip: string) {
       );
     const sessionKey = "session/" + hash(id ?? "");
     if (action === "logout") {
+      const active = id ? ((await store.read(sessionKey))?.data as { name: string } | undefined) : undefined;
+      if (active)
+        await social(store, active.name, sessionKey, JSON.stringify({ op: "depart" }), fail).catch(() => {});
       if (id) await store.remove(sessionKey);
       cookie("", 0);
       return reply({ me: null });
@@ -212,6 +230,10 @@ export async function handle(request: Request, store: Storage, ip: string) {
       if (!session || session.expires <= Date.now()) return reply({ me: null }, 401);
       name = session.name;
     }
+    if (action === "social") return reply(await social(store, name, sessionKey, value, fail));
+    const blocked = await excluded(store, name);
+    if (["challenge", "invite"].includes(action) && blocked.has(value.toLowerCase().trim()))
+      fail("Player unavailable.");
     if (["chat", "unsend", "messages"].includes(action)) {
       for (let attempt = 0; attempt < 6; attempt++) {
         const entry = await store.read("chatroom");
@@ -226,10 +248,11 @@ export async function handle(request: Request, store: Storage, ip: string) {
           chat = [...chat, { id: randomBytes(12).toString("hex"), from: name, text, at: now }].slice(-50);
         }
         if (action === "unsend") chat = chat.filter((m) => m.from !== name || m.id !== value);
-        if (action !== "chat" && chat.length === previous.length) return reply({ chat });
+        if (action !== "chat" && chat.length === previous.length)
+          return reply({ chat: chat.filter((m) => !blocked.has(m.from)) });
         if (await store.write("chatroom", chat, entry?.etag)) {
           await store.notify?.("chat").catch((e) => console.warn("Chat sync unavailable", e.name, e.code));
-          return reply({ chat });
+          return reply({ chat: chat.filter((m) => !blocked.has(m.from)) });
         }
       }
       fail("Chat busy. Try again.");
@@ -239,7 +262,7 @@ export async function handle(request: Request, store: Storage, ip: string) {
       const snapshot = await store.read("town");
       const town = (snapshot?.data ?? { rooms: [], players: {} }) as Town;
       const before = JSON.stringify(town);
-      const result = { ...play(town, name, action, value, code), live: store.live };
+      const result = { ...play(town, name, action, value, code, blocked), live: store.live };
       if (JSON.stringify(town) === before) return reply(result);
       if (await store.write("town", town, snapshot?.etag)) {
         // A failed event must never invalidate an already committed move.
