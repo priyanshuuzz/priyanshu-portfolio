@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import {
+  Eye,
+  EyeOff,
   House,
   Trophy,
   Gamepad2,
@@ -315,7 +317,15 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
   const [loading, load] = useState(true);
   const [busy, lock] = useState(false);
   const [error, warn] = useState("");
-  const [signup, register] = useState(false);
+  const [signup, register] = useState(() => {
+    try {
+      return localStorage.getItem("pip-returning") !== "yes";
+    } catch {
+      return true;
+    }
+  });
+  const [visible, reveal] = useState(false);
+  const [fieldError, invalid] = useState<"name" | "pass" | null>(null);
   const [active, show] = useState<number[]>(arcade ? [2] : []);
   const [mini, hide] = useState<number[]>([]);
   const [search, query] = useState<string | null>(null);
@@ -351,7 +361,9 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
         const result = await res.json();
         if (index !== seq.current) return false;
         if (res.status === 401 || (action === "logout" && res.ok)) {
-          register(false);
+          if (action === "logout" || loggedIn) register(false);
+          reveal(false);
+          invalid(null);
           set(null);
           show(arcade ? [2] : []);
           hide([]);
@@ -361,6 +373,14 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
         if (!res.ok) {
           warn(result.error || "Try again");
           return false;
+        }
+        if (!loggedIn) {
+          try {
+            localStorage.setItem("pip-returning", "yes");
+          } catch {
+            /* Storage may be disabled. */
+          }
+          reveal(false);
         }
         sync.current = result.now - Date.now();
         set(result);
@@ -378,7 +398,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
         }
       }
     },
-    [roomCode, arcade],
+    [roomCode, arcade, loggedIn],
   );
   useEffect(() => {
     run("status");
@@ -421,52 +441,103 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
           Desk OS
         </button>
         <form
+          noValidate
+          onChange={() => {
+            invalid(null);
+            warn("");
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             const fields = new FormData(e.currentTarget);
-            run(signup ? "register" : "login", String(fields.get("name")), String(fields.get("pass")));
+            const name = String(fields.get("name")).trim();
+            const pass = String(fields.get("pass"));
+            function problem(field: "name" | "pass", message: string) {
+              invalid(field);
+              warn(message);
+              (e.currentTarget.elements.namedItem(field) as HTMLInputElement).focus();
+            }
+            if (!/^[a-z][a-z0-9_]{2,19}$/i.test(name))
+              return problem(
+                "name",
+                name.includes("@")
+                  ? "Use a player name like priya_07, not an email address."
+                  : "Start with a letter. Use 3–20 letters, numbers or underscores, without spaces.",
+              );
+            if (pass.length < 10 || pass.length > 128)
+              return problem(
+                "pass",
+                signup
+                  ? "Choose a password with 10–128 characters."
+                  : "Your Pip World password has at least 10 characters.",
+              );
+            invalid(null);
+            run(signup ? "register" : "login", name, pass);
           }}
         >
           <div className="pw-fairy">
             <Pip />
           </div>
           <h1>Pip World</h1>
-          <p>{signup ? "Choose your island identity." : "Sign in to visit the island."}</p>
+          <div className="pw-modes" role="group" aria-label="Account options">
+            {[true, false].map((create) => (
+              <button
+                key={String(create)}
+                type="button"
+                disabled={busy}
+                aria-pressed={signup === create}
+                className={signup === create ? "" : "pw-switch"}
+                onClick={() => {
+                  register(create);
+                  invalid(null);
+                  warn("");
+                  reveal(false);
+                }}
+              >
+                {create ? "Create account" : "Log in"}
+              </button>
+            ))}
+          </div>
           <label>
             Username
             <input
               name="name"
+              autoCapitalize="none"
+              spellCheck={false}
+              autoCorrect="off"
+              aria-invalid={fieldError === "name"}
               placeholder="Your player name"
               autoComplete="username"
               required
-              maxLength={20}
             />
+            {fieldError === "name" ? (
+              <span role="alert">{error}</span>
+            ) : (
+              signup && <small>3–20 letters, numbers or underscores. Start with a letter.</small>
+            )}
           </label>
-          <label>
-            Password
+          <label htmlFor="pip-password">Password</label>
+          <div className="pw-password">
             <input
+              id="pip-password"
               name="pass"
-              type="password"
+              aria-invalid={fieldError === "pass"}
+              type={visible ? "text" : "password"}
               placeholder="10 or more characters"
               minLength={10}
-              maxLength={128}
               autoComplete={signup ? "new-password" : "current-password"}
               required
             />
-          </label>
-          {error && <p role="alert">{error}</p>}
+            <button
+              type="button"
+              aria-label={visible ? "Hide password" : "Show password"}
+              onClick={() => reveal(!visible)}
+            >
+              {visible ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+          {error && fieldError !== "name" && <p role="alert">{error}</p>}
           <button className="pw-go" disabled={busy}>
-            {busy ? "Opening…" : signup ? "Create account" : "Enter Pip World"}
-          </button>
-          <button
-            className="pw-switch"
-            type="button"
-            onClick={() => {
-              register(!signup);
-              warn("");
-            }}
-          >
-            {signup ? "Already a resident? Sign in" : "New here? Create account"}
+            {busy ? "Opening…" : signup ? "Create account & enter" : "Log in to Pip World"}
           </button>
         </form>
       </div>

@@ -124,15 +124,68 @@
 }
 .pw-login .pw-go {
   width: 100%;
-  margin: 21px 0 17px;
+  margin: 21px 0 0;
 }
 .pw-login [role="alert"] {
   color: #a4341b;
   margin-top: 12px;
 }
-.pw-world .pw-switch {
+.pw-modes {
+  display: flex;
+  padding: 4px;
+  border-radius: 15px;
+  background: #efe7cd;
+  margin-top: 14px;
+}
+.pw-modes button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 14px;
   color: var(--forest);
-  font-size: 0.91rem;
+  border-radius: 12px;
+}
+.pw-modes [aria-pressed="true"] {
+  background: #fffdf6;
+  box-shadow: 0 1px 4px #784f2533;
+}
+.pw-login small {
+  color: #655339;
+  font-weight: 500;
+  font-size: 13px;
+}
+.pw-password {
+  position: relative;
+  margin-top: 4px;
+}
+.pw-login .pw-password input {
+  padding-right: 48px;
+}
+.pw-password button {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  height: 100%;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--forest);
+}
+.pw-login [role="alert"] {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.pw-login input[aria-invalid="true"] {
+  outline: 2px solid #a4341b;
+}
+@media (max-width: 450px) {
+  .pw-login form {
+    padding: 20px 16px;
+  }
+  .pw-modes button {
+    font-size: 13px;
+  }
 }
 .pw-back,
 .pw-bar {
