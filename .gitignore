@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# AWS Amplify local state
+.amplify/
+.secrets/
+amplify.local.json
