@@ -21,3 +21,8 @@
   for = "/voice/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[[redirects]]
+  from = "/api/world"
+  to = "/.netlify/functions/world"
+  status = 200

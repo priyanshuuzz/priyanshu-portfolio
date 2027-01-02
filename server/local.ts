@@ -20,7 +20,7 @@ function mount(middlewares: Connect.Server) {
       data.delete(key);
     },
   };
-  middlewares.use("/.netlify/functions/world", async (req, res) => {
+  middlewares.use("/api/world", async (req, res) => {
     try {
       let body = "";
       for await (const chunk of req) {
@@ -30,7 +30,7 @@ function mount(middlewares: Connect.Server) {
           return;
         }
       }
-      const request = new Request("http://" + req.headers.host + "/.netlify/functions/world", {
+      const request = new Request("http://" + req.headers.host + "/api/world", {
         method: "POST",
         headers: {
           origin: req.headers.origin ?? "",

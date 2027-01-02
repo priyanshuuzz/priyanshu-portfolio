@@ -27,3 +27,4 @@ dist-ssr
 .amplify/
 .secrets/
 amplify.local.json
+/pip-api.mjs

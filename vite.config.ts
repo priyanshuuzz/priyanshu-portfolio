@@ -9,7 +9,10 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), localWorld],
   build: {
     copyPublicDir: !isSsrBuild,
-    rollupOptions: isSsrBuild ? { output: {entryFileNames:"[name].mjs"} } : undefined,
+    rollupOptions: {
+      maxParallelFileOps: 32,
+      output: isSsrBuild ? { entryFileNames: "[name].mjs" } : undefined,
+    },
   },
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
 }));

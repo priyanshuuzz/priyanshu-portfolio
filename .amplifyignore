@@ -1,0 +1,11 @@
+public/voice/*.tzf.gz
+.env*
+.secrets/
+amplify.local.json
+.netlify/
+node_modules/
+dist/
+dist-ssr/
+.amplify/
+.git/
+bun.lockb

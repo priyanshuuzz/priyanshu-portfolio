@@ -19,11 +19,6 @@ export default function HeroSection() {
   const opener = useRef<HTMLButtonElement>(null);
   const [arcade, setArcade] = useState(false);
   function enter(game: boolean) {
-    // Amplify hosts the static preview. Keep accounts and matches on the existing game origin.
-    if (location.hostname.endsWith(".amplify.app")) {
-      location.assign("https://priyanshu-ojha.netlify.app/" + (game ? "#play-wordblitz" : "#pip-world"));
-      return;
-    }
     setArcade(game);
     setOpen("game");
   }

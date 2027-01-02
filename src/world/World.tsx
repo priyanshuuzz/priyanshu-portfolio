@@ -352,7 +352,7 @@ export default function World({ arcade, back }: { arcade: boolean; back: () => v
       }
       const index = ++seq.current;
       try {
-        const res = await fetch("/.netlify/functions/world", {
+        const res = await fetch("/api/world", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action, value, password, code: roomCode }),
