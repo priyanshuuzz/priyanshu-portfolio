@@ -244,7 +244,10 @@ export function route(zone: number, start: number, end: number) {
 }
 export const closest = (zone: number, p: Point, occupied: number[] = []) =>
   paths[zone].nodes
-    .map((q, i) => ({ i, d: distance(p, q) }))
+    .map((q, i) => ({
+      i,
+      d: distance(p, q) + (occupied.some((k) => distance(paths[zone].nodes[k], q) < 11) ? 28 : 0),
+    }))
     .filter((n) => !occupied.includes(n.i))
     .sort((a, b) => a.d - b.d)[0].i;
 export const near = (a: Avatar, b: Avatar) =>

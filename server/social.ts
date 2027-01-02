@@ -14,7 +14,12 @@ const ttl = 35000;
 const roomLimit = 12;
 const fresh = (name: string): Resident => ({
   name,
-  look: { ...baseLook },
+  look: {
+    ...baseLook,
+    outfit: name.charCodeAt(0) % 5,
+    hair: name.charCodeAt(1) % 4,
+    hat: name.charCodeAt(2) % 3,
+  },
   zone: 0,
   room: 1,
   node: 0,
@@ -65,6 +70,8 @@ export async function social(
     const at = (z: number, r: number) => online.filter((p) => p.zone === z && p.room === r);
     const before = JSON.stringify(village);
     const arrive = !current(self);
+    village.mail = village.mail.filter((m) => m.at > now - 86400000);
+    for (const p of all) if (p.until <= now && p.said) p.said = "";
     let changed = arrive;
     if (op === "depart") {
       if (self.lease !== lease) return { ok: true };
@@ -72,7 +79,7 @@ export async function social(
       self.lease = "";
       changed = true;
     } else {
-      if (arrive || op === "travel") {
+      if (arrive || op === "travel" || (op === "enter" && zone !== undefined && zone !== self.zone)) {
         const z = zone ?? self.zone;
         if (!Number.isInteger(z) || !paths[z]) return fail("Choose a destination.");
         let r = 1;

@@ -134,3 +134,25 @@ it("expires idle players and rejects out-of-map positions", async () => {
     clock.mockRestore();
   }
 });
+
+it("splits crowded islands and keeps clothing changes on the account", async () => {
+  const browser = island();
+  let last;
+  for (let i = 0; i < 13; i++) {
+    const user = browser();
+    await user("register", "guest" + i);
+    last = await user("social", JSON.stringify({ op: "enter" }));
+    expect(last.self.room).toBe(i === 12 ? 2 : 1);
+  }
+  expect(last.people).toHaveLength(12);
+  const user = browser();
+  await user("login", "guest0");
+  const old = await user("social", JSON.stringify({ op: "watch" }));
+  expect(
+    (await user("social", JSON.stringify({ op: "dress", look: { ...old.self.look, hat: 3 } }))).status,
+  ).toBe(400);
+  await user("social", JSON.stringify({ op: "dress", look: { ...old.self.look, kind: 2 } }));
+  await user("logout");
+  await user("login", "guest0");
+  expect((await user("social", JSON.stringify({ op: "enter" }))).self.look.kind).toBe(2);
+}, 15000);

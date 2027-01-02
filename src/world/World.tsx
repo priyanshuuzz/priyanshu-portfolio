@@ -1,3 +1,9 @@
+import { useVillage, type Village } from "./useVillage";
+import { closest, paths } from "./paths";
+import { Resident } from "./Resident";
+import { SocialPanel, type Page } from "./Social";
+import { Scenery } from "./Scenery";
+
 import { PipBrowser } from "./PipBrowser";
 import { PipChatroom } from "./PipChatroom";
 import { useLive } from "./useLive";
@@ -28,6 +34,7 @@ import {
 import Pip from "../components/Pip";
 import { WordBlitzApp } from "./WordBlitzApp";
 import "./world.css";
+import "./islanders.css";
 
 const apps = [
   ["My cottage", House, 23, 35],
@@ -252,8 +259,12 @@ export default function World({
     },
     [roomCode, entry, loggedIn],
   );
+  const village = useVillage(data?.me.name, entry === 11 || entry === 12 ? 1 : 0);
   const live = useLive(data?.live?.host, data?.live?.key, () => {
-    if (!document.hidden) void run("status");
+    if (!document.hidden) {
+      void run("status");
+      void village.send("watch");
+    }
   });
   useEffect(() => {
     run("status");
@@ -270,7 +281,7 @@ export default function World({
       () => {
         if (!document.hidden) run("status");
       },
-      playing ? (live ? 4000 : 1800) : 30000,
+      playing ? (live ? 4000 : 1800) : live ? 12000 : 4500,
     );
     return () => {
       window.removeEventListener("online", resume);
@@ -406,6 +417,8 @@ export default function World({
     );
   return (
     <Island
+      village={village}
+      live={live}
       invite={invite}
       key={data.me.name}
       {...{ data, run, back, busy, error, warn, active, show, mini, hide, search, query, open, time }}
@@ -414,6 +427,8 @@ export default function World({
   );
 }
 type IslandProps = {
+  village: Village;
+  live: boolean;
   invite: string;
   data: Data;
   run: Run;
@@ -432,6 +447,8 @@ type IslandProps = {
   now: number;
 };
 function Island({
+  village,
+  live,
   invite,
   data,
   run,
@@ -460,12 +477,51 @@ function Island({
   const [skin, decorate] = useSaved(key + "skin", 0);
   const [script, edit] = useState("<h1>Hello, island!</h1>");
   const [ink, color] = useState("#37623c");
-  const [harbor, sail] = useState(active.includes(11) || active.includes(12));
+  const [page, setPage] = useState<Page>("");
+  const [target, select] = useState("");
+  const state = village.state,
+    self = state?.self;
+  const zone = self?.zone ?? (active.includes(11) || active.includes(12) ? 1 : 0);
+  const harbor = zone === 1;
+  const travel = async (z: number, room?: number) => {
+    const ok = await village.send("travel", { zone: z, room });
+    if (ok) setPage("");
+    return ok;
+  };
+  const sail = (toHarbor: boolean) => travel(toHarbor ? 1 : 0);
+  const selectPerson = (name: string) => {
+    select(name);
+    setPage("person");
+  };
+  const onMap = state
+    ? [state.self, ...state.people.filter((p) => p.zone === zone && p.room === state.self.room)]
+    : [];
+  const hour = new Date(time).getHours();
+  const light = gold
+    ? "sunset"
+    : hour < 5 || hour >= 20
+      ? "moonlight"
+      : hour < 8
+        ? "sunrise"
+        : hour >= 17
+          ? "sunset"
+          : "day";
+  const evening = light === "moonlight" || light === "sunset";
+  const stopped = quiet || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const myNode = self?.node;
   const map = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = map.current;
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, [harbor]);
+  }, [zone]);
+  useEffect(() => {
+    const el = map.current;
+    if (!el || myNode === undefined) return;
+    const x = (el.scrollWidth * paths[zone].nodes[myNode][0]) / 100;
+    if (x < el.scrollLeft + 75 || x > el.scrollLeft + el.clientWidth - 75)
+      el.scrollTo({ left: x - el.clientWidth / 2, behavior: stopped ? "instant" : "smooth" });
+  }, [myNode, zone, stopped]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const remaining = Math.max(0, Math.ceil((end - time) / 1000));
   const front = active.filter((i) => !mini.includes(i)).at(-1);
@@ -592,7 +648,7 @@ function Island({
               Motion · {quiet ? "Off" : "On"}
             </button>
             <button className="pw-alt" onClick={() => sunset(!gold)}>
-              Light · {gold ? "Golden" : "Morning"}
+              Light · {gold ? "Golden" : "Local time"}
             </button>
             <button className="pw-go" onClick={() => run("logout")}>
               <LogOut />
@@ -679,8 +735,9 @@ function Island({
             </div>
             <h2>Hi, {me.name}!</h2>
             <p>
-              Tap a building to step inside. The red joystick is WordBlitz. Find three golden leaves by the
-              water, or press Ctrl K for all apps.
+              Tap a path to walk, another player to meet, or your avatar to speak. Use the map for Sunset
+              Cove. The red joystick is WordBlitz. Find three golden leaves by the water, or press Ctrl K for
+              all apps.
             </p>
             <button className="pw-go" onClick={() => query("")}>
               Show all apps
@@ -690,10 +747,39 @@ function Island({
     }
   }
   return (
-    <div className={"pw-world" + (quiet ? " still" : "") + (gold ? " golden" : "")}>
+    <div className={"pw-world " + light + (stopped ? " still" : "") + (evening ? " golden" : "")}>
       <div ref={map} className="pw-map">
-        <div key={String(harbor)} className={"pw-art" + (harbor ? " pw-harbor" : "")}>
-          {harbor ? (
+        <div
+          key={zone}
+          className={"pw-art" + (zone === 2 ? " pw-cove" : harbor ? " pw-harbor" : "")}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("button") || !self) return;
+            const b = e.currentTarget.getBoundingClientRect();
+            const node = closest(zone, [
+              ((e.clientX - b.left) / b.width) * 100,
+              ((e.clientY - b.top) / b.height) * 100,
+            ]);
+            void village.send("move", { node, zone });
+          }}
+        >
+          <Scenery zone={zone} evening={evening} quiet={stopped} />
+          {zone === 2 ? (
+            <>
+              {(["quest", "home", "cafe", "quest"] as const).map((p, i) => (
+                <button
+                  className="pw-place"
+                  key={i}
+                  style={{ left: [18, 51, 82, 32][i] + "%", top: [32, 29, 37, 85][i] + "%" }}
+                  onClick={() => {
+                    select("");
+                    setPage(p);
+                  }}
+                >
+                  <span>{["Secret forest", "My cottage", "Riverside café", "Sunset beach"][i]}</span>
+                </button>
+              ))}
+            </>
+          ) : harbor ? (
             <>
               {[11, 12, 0].map((id, index) => {
                 const [title, Icon] = id ? apps[id] : (["Home island", Sailboat] as const);
@@ -747,14 +833,35 @@ function Island({
               )}
             </>
           )}
-          <button className="pw-guide" aria-label="Talk to Pip" onClick={() => open(10)}>
-            <Pip />
-          </button>
+          {onMap.map((p) => (
+            <Resident
+              key={p.name}
+              p={p}
+              mine={p.name === me.name}
+              tap={() => (p.name === me.name ? setPage("chat") : selectPerson(p.name))}
+              now={now}
+              quiet={stopped}
+              guide={() => open(10)}
+            />
+          ))}
         </div>
       </div>
-      <button className="pw-chip pw-ferry" onClick={() => sail(!harbor)}>
+      <SocialPanel
+        v={village}
+        page={page}
+        setPage={setPage}
+        target={target}
+        select={selectPerson}
+        open={open}
+        run={run}
+        xp={me.xp}
+        live={live}
+        invites={me.invites ?? []}
+        travel={travel}
+      />
+      <button className="pw-chip pw-ferry" onClick={() => sail(zone === 0)}>
         <Sailboat size={18} />
-        {harbor ? "Home island" : "Sail to Harbor"}
+        {zone !== 0 ? "Home island" : "Sail to Harbor"}
       </button>
       {harbor ? (
         <div className="pw-harbor-nav">
@@ -762,7 +869,7 @@ function Island({
           <button onClick={() => open(12)}>Pip Browser</button>
         </div>
       ) : (
-        <span className="pw-swipe">← Swipe to explore →</span>
+        <span className="pw-swipe">Tap to walk · Swipe to explore</span>
       )}
       <div className="pw-bar">
         <button className="pw-chip" onClick={back}>
